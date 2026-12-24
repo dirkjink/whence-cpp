@@ -206,7 +206,7 @@ std::vector<Component> read_components(
     const std::filesystem::path& triplet_directory) {
   std::vector<Component> components;
   for (const auto& directory : port_directories(triplet_directory)) {
-    if (directory.filename().string().starts_with("vcpkg-")) {
+    if (details::to_text(directory.filename()).starts_with("vcpkg-")) {
       continue;
     }
     try {
@@ -214,8 +214,9 @@ std::vector<Component> read_components(
           read_component(details::read_file(directory / document_name),
                          details::read_file(directory / "copyright")));
     } catch (const std::exception& error) {
-      throw std::runtime_error(std::format(
-          "component {}: {}", directory.filename().string(), error.what()));
+      throw std::runtime_error(
+          std::format("component {}: {}",
+                      details::to_text(directory.filename()), error.what()));
     }
   }
   std::ranges::sort(components, {}, &Component::name);
@@ -225,12 +226,13 @@ std::vector<Component> read_components(
 std::vector<std::string> find_triplets(
     const std::filesystem::path& installed_directory) {
   if (!std::filesystem::is_directory(installed_directory)) {
-    throw std::runtime_error("no directory " + installed_directory.string());
+    throw std::runtime_error("no directory " +
+                             details::to_text(installed_directory));
   }
   std::vector<std::string> triplets;
   for (const auto& directory : subdirectories(installed_directory)) {
     if (!port_directories(directory).empty()) {
-      triplets.push_back(directory.filename().string());
+      triplets.push_back(details::to_text(directory.filename()));
     }
   }
   return triplets;

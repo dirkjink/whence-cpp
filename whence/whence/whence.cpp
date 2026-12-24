@@ -1,5 +1,6 @@
 #include <whence/options.hpp>
 #include <whence/output.hpp>
+#include <whence/private/console.hpp>
 #include <whence/vulnerabilities.hpp>
 
 #include <libwhence/cpp.hpp>
@@ -186,6 +187,7 @@ int main(int argc, char** argv) {
     if (!options.output.empty()) {
       return whence_app::print_to_file(options);
     }
+    const whence_app::details::PlainOutput plain_output;
     exit_code = whence_app::print(std::cout, options);
     std::cout << std::flush;
   } catch (const whence_app::UsageError& error) {

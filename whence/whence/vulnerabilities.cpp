@@ -1,7 +1,7 @@
 #include <whence/vulnerabilities.hpp>
 
 #include <whence/output.hpp>
-#include <whence/process.hpp>
+#include <whence/private/process.hpp>
 
 #include <libwhence/libwhence.hpp>
 #include <libwhence/osv.hpp>
@@ -85,7 +85,7 @@ void print_finding(std::ostream& out, const Finding& finding) {
 
 std::string ask_with_curl(const std::string& query) {
   // --disable is not given: ~/.curlrc may name the proxy.
-  const ProcessResult result = run_process(
+  const details::ProcessResult result = details::run_process(
       "curl",
       {"--silent", "--show-error", "--fail", "--proto", "=https", "--max-time",
        "60", "--retry", "2", "--header", "Content-Type: application/json",

@@ -1,4 +1,4 @@
-#include <whence/process.hpp>
+#include <whence/private/process.hpp>
 
 #include <string>
 #include <system_error>
@@ -12,7 +12,7 @@ int main() {
   //   read completely; the missing program throws std::system_error.
   // Why it matters: names of repositories go into the arguments, and none
   //   may run as a command; an answer cut short would hide advisories.
-  using whence_app::run_process;
+  using whence_app::details::run_process;
   const std::string text = R"(a "b" '$HOME'; exit 9)";
   // "$1" is the text; the shell here is the program under observation.
   const auto echo =

@@ -20,11 +20,9 @@ a defined handling.
 
 ## Not tested
 
-- **macOS and Windows:** not supported
-  ([TOOL-2](../spec/toolset.md#tool-2)): the presets use GCC and Clang
-  flags, the program's install RPATH is Linux's `$ORIGIN`, and the export
-  macros are tested with hidden visibility only, not as
-  `dllexport`/`dllimport`. A project built on this template that has to
+- **Shared libraries on macOS and Windows:** both are tested with static
+  libraries ([TOOL-8](../spec/toolset.md#tool-8)). The export macros are
+  tested with hidden visibility only, not as `dllexport`/`dllimport`. A project built on this template that has to
   ship Windows DLLs can start from NewGUI, which builds its libraries as
   DLLs with MSVC 2022 in CI
   ([ADR-131](https://github.com/dirkjink/NewGUI/blob/main/docs/adr/131-export-macros-and-hidden-visibility.md)).

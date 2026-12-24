@@ -26,17 +26,21 @@ target_sources(whence_objects
   PRIVATE
     whence/options.cpp
     whence/output.cpp
-    whence/process.cpp
     whence/vulnerabilities.cpp
   PUBLIC FILE_SET HEADERS
     BASE_DIRS ${PROJECT_SOURCE_DIR}
     FILES
       whence/options.hpp
       whence/output.hpp
-      whence/process.hpp
+      whence/private/console.hpp
+      whence/private/process.hpp
       whence/vulnerabilities.hpp)
 target_compile_features(whence_objects PUBLIC cxx_std_23)
 target_link_libraries(whence_objects PUBLIC whence::whence)
+# std::getenv() is standard C++; the C runtime of Windows warns about it
+# nevertheless.
+target_compile_definitions(whence_objects PUBLIC
+  $<$<PLATFORM_ID:Windows>:_CRT_SECURE_NO_WARNINGS>)
 
 # The builds of applications run this program (cmake/whence-attach.cmake),
 # so it is exported (CMK-22). The export name whence::whence is taken: it is
@@ -45,14 +49,39 @@ add_executable(whence whence/whence.cpp)
 add_executable(whence::cli ALIAS whence)
 target_link_libraries(whence PRIVATE whence_objects)
 
+# --- Platform-specific implementation ---------------------------------------------
+# Only what this system can build is offered: any other value stops here
+# (PLAT-2).
+if(WIN32)
+  set(whence_platforms windows)
+else()
+  set(whence_platforms posix)
+endif()
+set(WHENCE_PLATFORM "auto" CACHE STRING "Platform implementation: auto or ${whence_platforms}")
+set_property(CACHE WHENCE_PLATFORM PROPERTY STRINGS auto ${whence_platforms})
+if(WHENCE_PLATFORM STREQUAL "auto")
+  set(whence_platform ${whence_platforms})
+elseif(WHENCE_PLATFORM IN_LIST whence_platforms)
+  set(whence_platform ${WHENCE_PLATFORM})
+else()
+  message(FATAL_ERROR "WHENCE_PLATFORM must be auto or ${whence_platforms}, not '${WHENCE_PLATFORM}'")
+endif()
+# A build directory of its own: at whence/ stands the program.
+add_subdirectory(whence/${whence_platform} platform)
+
 # CMake strips the build RPATH on install. A relative install RPATH keeps a
-# shared libwhence in the same prefix loadable and the install relocatable
-# ($ORIGIN: Linux, the only supported platform, docs/spec/toolset.md).
+# shared libwhence in the same prefix loadable and the install relocatable.
+# Windows has none: there a DLL lies beside the program.
 file(RELATIVE_PATH whence_bin_to_lib
   ${CMAKE_INSTALL_FULL_BINDIR} ${CMAKE_INSTALL_FULL_LIBDIR})
+if(APPLE)
+  set(whence_origin @loader_path)
+else()
+  set(whence_origin $ORIGIN)
+endif()
 set_target_properties(whence PROPERTIES
   EXPORT_NAME   cli
-  INSTALL_RPATH $ORIGIN/${whence_bin_to_lib})
+  INSTALL_RPATH ${whence_origin}/${whence_bin_to_lib})
 
 # --- Installation and package export -------------------------------------------
 # During 0.x a minor version may change the generated code.
@@ -83,9 +112,6 @@ if(BUILD_TESTING AND WHENCE_BUILD_TESTS)
   add_executable(whence.output.test whence/output.test.cpp)
   target_link_libraries(whence.output.test PRIVATE whence_objects)
   add_test(NAME whence.output.test COMMAND whence.output.test)
-  add_executable(whence.process.test whence/process.test.cpp)
-  target_link_libraries(whence.process.test PRIVATE whence_objects)
-  add_test(NAME whence.process.test COMMAND whence.process.test)
   add_executable(whence.vulnerabilities.test whence/vulnerabilities.test.cpp)
   target_link_libraries(whence.vulnerabilities.test PRIVATE whence_objects)
   add_test(NAME whence.vulnerabilities.test COMMAND whence.vulnerabilities.test)

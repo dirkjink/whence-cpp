@@ -21,11 +21,18 @@ column of each table MUST list exactly the versions that were run.
 
 ### TOOL-2: Linux only {#tool-2}
 
-The workspace MUST support Linux, tested on Ubuntu 24.04 LTS. It supports
-no other platform: workflow jobs and presets MUST NOT target macOS or
-Windows.
+*Withdrawn:* 2026-12-24, replaced by TOOL-8.
 
-- *Enforced by:* [review](enforcement.md#review)
+### TOOL-8: Linux, macOS and Windows {#tool-8}
+
+The workspace MUST build, pass its tests and install on Linux (tested on
+Ubuntu 24.04 LTS), macOS (15 and 26) and Windows (Server 2022 and 2025).
+The presets, the scripts in `.github/scripts/` and the checks of the
+quality tools are for Linux only; on macOS and Windows the workspace is
+built without a preset.
+
+- *Enforced by:* [macOS and Windows](enforcement.md#desktop);
+  [compiler warnings as errors](enforcement.md#compile)
 - *Rationale:* [Tool versions](../guide/maintenance.md#tool-versions)
 
 ## Build tools {#build-tools}
@@ -71,10 +78,12 @@ The workspace MUST build with these compilers:
 | --- | --- | --- | --- |
 | GCC | 13, 14 | 13.3.0, 14.2.0 | C++ modules need GCC 14; GCC 13 is rejected |
 | Clang | 18, 20 | 18.1.3, 20.1.2 | CMake supports modules from Clang 16; only 18 and 20 are tested. Needs `clang-scan-deps` (Ubuntu: `clang-tools-<N>`): CMake scans C++20 sources for modules (CMP0155) |
-| MSVC | not supported | – | The presets use GCC and Clang flags ([TOOL-2](#tool-2)) |
+| Apple Clang | of Xcode on the runners macOS 15 and 26 | @APPLE@ | Static libraries |
+| MSVC | Visual Studio 2022 and 2026 | @MSVC@ | Static libraries; DLLs are not tested |
 
 - *Enforced by:* [compiler warnings as errors](enforcement.md#compile);
-  [unit and functional tests](enforcement.md#tests)
+  [unit and functional tests](enforcement.md#tests);
+  [macOS and Windows](enforcement.md#desktop)
 - *Rationale:* [Tool versions](../guide/maintenance.md#tool-versions)
 
 ## Code quality tools {#code-quality-tools}
@@ -125,5 +134,5 @@ uses exactly those versions.
 | Compilers | `docs/TOOLSET.md` | TOOL-5 |
 | Code quality tools | `docs/TOOLSET.md` | TOOL-6 |
 | Documentation tools | `docs/TOOLSET.md` | TOOL-7 |
-| Platforms | `docs/TOOLSET.md` | TOOL-2 |
+| Platforms | `docs/TOOLSET.md` | TOOL-2, now TOOL-8 |
 | IDEs | `docs/TOOLSET.md` | [IDEs guide](../guide/ides.md) |

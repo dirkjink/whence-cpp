@@ -16,8 +16,7 @@ workspace `workspaces/greet/` with the library `libgreet` and the program
 come from it.
 
 **Test basis:** the structure was worked out with CMake 4.4.5 and the
-generators Ninja, Ninja Multi-Config and Unix Makefiles, on Linux, the
-only supported platform ([TOOL-2](../spec/toolset.md#tool-2)). The versions
+generators Ninja, Ninja Multi-Config and Unix Makefiles, on Linux. The versions
 the template supports and tests today are listed in
 [toolset](../spec/toolset.md).
 
@@ -561,9 +560,7 @@ endif()
 after installation; `CMAKE_CXX_STANDARD` would only apply in the package's
 own build. `LIBWHENCE_STATIC_DEFINE` empties the export macro in a static
 build; on Linux it only drops the visibility attribute, and it is what
-would keep consumers of a static library from `dllimport` on Windows, a
-platform the template does not support
-([TOOL-2](../spec/toolset.md#tool-2)).
+would keep consumers of a static library from `dllimport` on Windows.
 
 **8. The API reference as an option of the package**
 ([CMK-16](../spec/cmake.md#cmk-16)):
@@ -632,8 +629,8 @@ installation. The installed program therefore did not find
 `libwhence.so.0.1`; this only showed up in the test against the installation.
 With `$ORIGIN/../lib` it runs, even after moving the whole installation
 (tested). `file(RELATIVE_PATH)` takes differing `CMAKE_INSTALL_LIBDIR`
-values such as `lib64` into account. `$ORIGIN` is the Linux form, the
-only supported platform ([TOOL-2](../spec/toolset.md#tool-2)).
+values such as `lib64` into account. `$ORIGIN` is the Linux form;
+on macOS it is `@loader_path`, and Windows has no RPATH.
 
 ## Installation and package export {#installation}
 

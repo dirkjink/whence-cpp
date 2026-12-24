@@ -5,7 +5,7 @@ hold code for one platform and the switch between them, and the build
 configuration header that tests the target where a preprocessor condition
 remains. Keywords and the rule format: [specification](index.md). Reasons
 and the procedure for adding a platform: [platform guide](../guide/platform.md).
-Which platforms the workspace supports is [TOOL-2](toolset.md#tool-2);
+Which platforms the workspace supports is [TOOL-8](toolset.md#tool-8);
 how a conditionally added subdirectory is built,
 [CMK-11](cmake.md#cmk-11); the POSIX feature macro and the fallback of a
 compiler builtin, [CODE-2](code.md#code-2).
@@ -48,7 +48,8 @@ platform directory MUST have a unit test of its own
 ([TEST-1](testing.md#test-1)).
 
 - *Enforced by:* [platform switches](enforcement.md#platforms) (every
-  directory built and tested); [review](enforcement.md#review) (a unit
+  directory for Linux built and tested);
+  [macOS and Windows](enforcement.md#desktop) (those for Windows); [review](enforcement.md#review) (a unit
   test for every directory)
 - *Rationale:* [The interface](../guide/platform.md#interface)
 

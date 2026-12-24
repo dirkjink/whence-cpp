@@ -17,9 +17,9 @@
 #   runs (PLAT-3);
 # - a value outside STRINGS stops the configuration with an error (PLAT-2).
 #
-# The workspace supports Linux only (docs/spec/toolset.md, TOOL-2), so
-# every value must build and pass here; a directory that cannot is code no
-# supported platform tests. A workspace without a switch passes.
+# STRINGS lists what the system at hand can build, so every value must build
+# and pass here. A directory for another system is built by the job for it
+# (docs/spec/toolset.md, TOOL-8). A workspace without a switch passes.
 #
 # Needs VCPKG_ROOT, CMake and Ninja. Build trees go to
 # <build root>/<switch>-<value>.

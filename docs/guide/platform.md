@@ -3,8 +3,8 @@
 Why code that depends on the build target is organized the way it is, and
 how a platform is added. The rules are in the specification:
 [platform code](../spec/platform.md) (PLAT-1 to PLAT-6). Which platforms
-the workspace supports is [TOOL-2](../spec/toolset.md#tool-2): Linux, with
-GCC and Clang ([TOOL-5](../spec/toolset.md#tool-5)). Statements marked
+the workspace supports is [TOOL-8](../spec/toolset.md#tool-8), with the
+compilers of [TOOL-5](../spec/toolset.md#tool-5). Statements marked
 *(tested)* were verified on this workspace with the tool versions of
 [toolset](../spec/toolset.md).
 
@@ -60,9 +60,10 @@ checks that the values include `auto`, builds and tests every other value
 with the preset `ci`, and expects `not-a-platform` to stop the
 configuration. A broken `generic/platform.cpp`, a switch that accepts any
 value, and `STRINGS` without `auto` each make it fail with the rule's ID
-*(tested)*. Since the workspace supports Linux only, every value has to
-build there; a directory that cannot is code that no supported platform
-tests.
+*(tested)*. `STRINGS` lists only what the system at hand can build: the
+program `whence` offers `posix` on Linux and macOS and `windows` on Windows.
+The jobs for macOS and Windows build and test the directory that `auto`
+picks there.
 
 ## The interface {#interface}
 
@@ -90,8 +91,7 @@ directory.
 **Where `#if` remains, one header knows the target**
 ([PLAT-4](../spec/platform.md#plat-4)): `libwhence/private/platform_config.hpp`.
 It recognizes Linux, macOS and Windows, and GCC, Clang and MSVC. The
-workspace supports Linux with GCC and Clang only
-([TOOL-2](../spec/toolset.md#tool-2), [TOOL-5](../spec/toolset.md#tool-5));
+template supports Linux with GCC and Clang only;
 the other branches are prepared, so that a project that adds macOS or
 Windows finds their flags in place, and tested by compiling for those
 targets ([tests](#tests)). The predefined macros have traps that are solved
@@ -244,7 +244,7 @@ registered.
 
 ## Adding a platform {#adding-a-platform}
 
-1. **Support it:** extend [TOOL-2](../spec/toolset.md#tool-2) and the
+1. **Support it:** extend [TOOL-8](../spec/toolset.md#tool-8) and the
    tables of the toolset, with CI jobs and presets for it; supported means
    tested ([TOOL-1](../spec/toolset.md#tool-1)).
 2. **A directory, if the code differs:** `<package>/<package>/<platform>/`

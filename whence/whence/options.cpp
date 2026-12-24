@@ -1,6 +1,5 @@
 #include <whence/options.hpp>
 
-#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <format>
@@ -33,12 +32,12 @@ constexpr std::array report_switches{
     ReportSwitch{.name = "--version", .report = Report::version}};
 
 std::optional<Report> find_report(std::string_view name) {
-  const auto* const found =
-      std::ranges::find(report_switches, name, &ReportSwitch::name);
-  if (found == report_switches.end()) {
-    return std::nullopt;
+  for (const ReportSwitch& known : report_switches) {
+    if (known.name == name) {
+      return known.report;
+    }
   }
-  return found->report;
+  return std::nullopt;
 }
 
 // Stores the value of a switch that takes one; false if there is no such

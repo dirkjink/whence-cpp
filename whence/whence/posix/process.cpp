@@ -1,4 +1,4 @@
-#include <whence/process.hpp>
+#include <whence/private/process.hpp>
 
 #include <array>
 #include <cerrno>
@@ -14,10 +14,11 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-// POSIX: standard C++ starts programs only through a shell (std::system).
-// There is no second implementation to choose from (PLAT-1), because the
-// workspace supports Linux only (TOOL-2).
-namespace whence_app {
+// POSIX wants the program itself to declare this; glibc does so as well.
+// NOLINTNEXTLINE(readability-redundant-declaration)
+extern "C" char** environ;
+
+namespace whence_app::details {
 namespace {
 [[noreturn]] void fail(int error, const std::string& what) {
   throw std::system_error(error, std::generic_category(), what);
@@ -151,4 +152,4 @@ ProcessResult run_process(const std::string& program,
   }
   return {.exit_code = wait_for(process), .output = std::move(output)};
 }
-}  // namespace whence_app
+}  // namespace whence_app::details

@@ -6,7 +6,7 @@ if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_CURRENT_BINARY_DIR)
   message(FATAL_ERROR "In-source builds are not supported. Remove CMakeCache.txt "
                       "and CMakeFiles/, then configure with -B <dir> or a preset.")
 endif()
-project(whence-tests LANGUAGES NONE)
+project(whence-tests LANGUAGES CXX)
 
 if(PROJECT_IS_TOP_LEVEL)
   include(CTest)
@@ -115,10 +115,18 @@ add_test(NAME whence-tests.no-installation
   COMMAND ${expect} "-DARGS=--installed=${data}/ports" -DEXIT_CODE=1
     "-DEXPECTED_ERROR=no vcpkg packages" ${expect_script})
 
-# The tests of --vulnerabilities put data/curl/ in front of the PATH: its
-# program curl answers in place of OSV, so that no test uses the network
-# (TEST-6). It also checks the arguments it gets.
-set(fake_curl "PATH=path_list_prepend:${data}/curl")
+# The tests of --vulnerabilities put a program curl of their own in front of
+# the PATH. It answers in place of OSV, so that no test uses the network
+# (TEST-6), and checks the arguments it gets.
+add_executable(whence-tests-curl fake_curl/curl.cpp)
+target_compile_features(whence-tests-curl PRIVATE cxx_std_20)
+set_target_properties(whence-tests-curl PROPERTIES
+  OUTPUT_NAME curl
+  RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/fake_curl/$<CONFIG>)
+if(MSVC)
+  target_compile_definitions(whence-tests-curl PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+set(fake_curl "PATH=path_list_prepend:$<TARGET_FILE_DIR:whence-tests-curl>")
 
 # What is tested: --vulnerabilities with a finding, through the program curl.
 # Success criteria: stdout is exactly expected/vulnerabilities.txt, the

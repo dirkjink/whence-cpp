@@ -88,7 +88,8 @@ for (const auto& component : whence::attached::components()) {
 | `INSTALLED <dir>`, `TRIPLET <name>` | the installation, if not the one of the vcpkg toolchain |
 
 - The program `whence` writes the code during the build, and again when the
-  installed packages change. It has to run on the machine that builds.
+  installed packages change. It has to run on the machine that builds: on
+  Linux, macOS or Windows.
 - The generated code needs C++20 and only the standard library. The
   application does not depend on `whence` or `libwhence` when it runs.
 - Call it once per program, in the directory that creates the target. The
