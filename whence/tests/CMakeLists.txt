@@ -141,17 +141,10 @@ set_tests_properties(whence-tests.vulnerabilities-offline PROPERTIES
   ENVIRONMENT FAKE_CURL_FAILS=1
   ENVIRONMENT_MODIFICATION "${fake_curl}")
 
-# What is tested: whence_attach() in an application of its own (attach/), with
-#   and without options; in-tree with the built program, standalone with the
-#   installed package.
-# Success criteria: the application configures and builds, and its two
-#   programs find the inventory, the source URL and the content of the
-#   patches in themselves.
-# Why it matters: it is what an application does with whence, from the CMake
-#   package to the generated code.
-#
-# In the build tree there is no installed package: a package configuration
-# with the built program and the function of the source tree stands in.
+# The test whence-tests.attach takes whence from the build tree or from the
+# installation. The build tree has no installed package: a package
+# configuration with the built program and the function of the source tree
+# stands in.
 set(attach_tree ${CMAKE_CURRENT_BINARY_DIR}/attach)
 set(attach_options "-DDATA=${data}")
 set(attach_build_config)
@@ -175,6 +168,14 @@ else()
   cmake_path(GET whence_bin PARENT_PATH whence_prefix)
   list(APPEND attach_options "-DCMAKE_PREFIX_PATH=${whence_prefix}")
 endif()
+# What is tested: whence_attach() in an application of its own (attach/), with
+#   and without options; in-tree with the built program, standalone with the
+#   installed package.
+# Success criteria: the application configures and builds, and its two
+#   programs find the inventory, the source URL and the content of the
+#   patches in themselves.
+# Why it matters: it is what an application does with whence, from the CMake
+#   package to the generated code.
 add_test(NAME whence-tests.attach
   COMMAND ${CMAKE_CTEST_COMMAND}
     --build-and-test ${CMAKE_CURRENT_SOURCE_DIR}/attach ${attach_tree}
