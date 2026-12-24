@@ -109,13 +109,22 @@ read_component(std::string_view spdx_document, std::string license_text);
     const Component& component, const PortFile& file,
     std::span<const std::filesystem::path> roots);
 
+/// \brief Name of the definition by which fingerprint() is calculated.
+///
+/// It is part of every fingerprint. Another definition gets another name, so
+/// that a changed calculation is not taken for a changed inventory. The
+/// definition is in `docs/fingerprint.md`.
+inline constexpr std::string_view fingerprint_schema = "whence-v1";
+
 /// \brief One hash over the whole inventory, to tell whether it changed.
 ///
 /// It covers name, version, license, license text, recipe and patches of all
 /// components. It leaves out the ABI hash, which differs per compiler, and
 /// the homepage. It is a checksum, not a signature.
 /// \param components The components, sorted by name.
-/// \return A SHA-256 as 64 lowercase hexadecimal digits.
+/// \return #fingerprint_schema, a colon and a SHA-256 as 64 lowercase
+///         hexadecimal digits. Two fingerprints are comparable only if their
+///         schemas are equal.
 [[nodiscard]] LIBWHENCE_EXPORT std::string fingerprint(
     std::span<const Component> components);
 }  // namespace whence

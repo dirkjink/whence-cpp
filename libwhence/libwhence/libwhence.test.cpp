@@ -46,7 +46,8 @@ int main() {
   //   that is no plain http(s) URL count as absent; only recipe and patches
   //   are port files, sorted; a missing name, version, port, ABI hash or
   //   checksum throws; the fingerprint changes with license text and
-  //   patches, and not with ABI hash and homepage.
+  //   patches, and not with ABI hash and homepage; it is exactly the value
+  //   that docs/fingerprint.md defines, with the schema in front.
   // Why it matters: a component shown with a wrong or invented license is
   //   worse than an error, and an inventory check relies on the fingerprint.
   const std::string name = std::format("alpha:x64-linux@1.0 {}", abi);
@@ -110,6 +111,13 @@ int main() {
   const auto fingerprint = [](const whence::Component& component) {
     return whence::fingerprint(std::vector{component});
   };
+  // Written out, not taken from fingerprint_schema: a new name must be a
+  // decision, and the digits below are those of this definition.
+  if (fingerprint(patched) !=
+      "whence-v1:"
+      "ef8fb8d4a3d384cefe0a5b6b24f5e7ccb695cc19f0c2ae2dbedb9ef3e6fc31a6") {
+    return 7;
+  }
   whence::Component same = plain;
   same.package_abi = "11";
   same.homepage.clear();

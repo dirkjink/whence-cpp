@@ -30,7 +30,7 @@ zlib           1.4       Zlib     1        https://www.zlib.net/
 | `--details` | everything known about each component except its license text |
 | `--licenses` | the complete license texts |
 | `--patches` | recipe and patches of each component with their SHA-256; with `--ports` also their content |
-| `--fingerprint` | one SHA-256 over the whole inventory |
+| `--fingerprint` | one SHA-256 over the whole inventory, with its schema: `whence-v1:<sha256>` |
 | `--json` | the whole inventory as JSON, license texts included |
 | `--sbom` | one SPDX 2.3 document for the application |
 | `--help`, `--version` | the usage, the version |
@@ -65,6 +65,9 @@ whence --installed build/vcpkg_installed --patches --ports "$VCPKG_ROOT/ports" -
   Changes that a recipe makes without a patch file show only in the recipe.
 - **`--patches --ports` refuses changed files:** it prints a file only if its
   SHA-256 is the one recorded at build time.
+- **Compare fingerprints only within one schema.** `whence-v1` names the
+  calculation ([definition](docs/fingerprint.md)). A different schema says
+  nothing about the inventory: calculate the stored value anew.
 - **The fingerprint is a checksum, not a signature.** It changes with name,
   version, license, license text, recipe and patches, and not with compiler
   or platform as such.

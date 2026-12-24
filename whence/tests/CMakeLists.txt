@@ -72,10 +72,10 @@ add_test(NAME whence-tests.changed-port
     -DEXIT_CODE=1 "-DEXPECTED_ERROR=component beta: no directory" ${expect_script})
 
 # What is tested: --fingerprint against a hash computed independently, with
-#   Python's hashlib, from the documented fields.
+#   Python's hashlib, as docs/fingerprint.md defines whence-v1.
 # Success criteria: stdout is exactly expected/fingerprint.txt; exit code 0.
 # Why it matters: the value is stored and compared; a change of its
-#   definition would report every inventory as changed.
+#   definition without a new schema would report every inventory as changed.
 add_test(NAME whence-tests.fingerprint
   COMMAND ${expect} "-DARGS=${installed};--fingerprint"
     -DEXPECTED_FILE=${data}/expected/fingerprint.txt ${expect_script})

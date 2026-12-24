@@ -20,6 +20,7 @@ The documentation has two kinds of page
 
 | Other pages | Contents |
 | --- | --- |
+| [Fingerprint](fingerprint.md) | how the fingerprint of an inventory is calculated, and what its schema means |
 | [Conventions](project/CONVENTION.md) | the most important conventions on one page, each with its rule IDs |
 | [Security policy](project/SECURITY.md) | how to report a vulnerability; security measures in place |
 | [Decision 0001: nested workspaces](decisions/0001-nested-workspaces.md) | why groups of packages live in `workspaces/<name>/`, the options and the decisions |

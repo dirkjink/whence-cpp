@@ -4,7 +4,7 @@
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "demo-1.0.0",
   "documentNamespace": "https://spdx.org/spdxdocs/demo-1.0.0-7a79ff52282339f907c9642ca238f59369c390efbaa7a8c26da472c4dd2ed0a8",
-  "comment": "Third-party inventory fingerprint: b5893902e4681426788235c9416e3bb5d4cf72b4e3899bd48327f542bad5b733",
+  "comment": "Third-party inventory fingerprint: whence-v1:b5893902e4681426788235c9416e3bb5d4cf72b4e3899bd48327f542bad5b733",
   "creationInfo": {
     "created": "2023-11-14T22:13:20Z",
     "creators": [
