@@ -26,6 +26,7 @@ endif()
 set(expect ${CMAKE_COMMAND} -DPROGRAM=${whence_exe})
 set(expect_script -P ${CMAKE_CURRENT_SOURCE_DIR}/expect-output.cmake)
 set(data ${CMAKE_CURRENT_SOURCE_DIR}/data)
+file(COPY ${data}/installed DESTINATION "${CMAKE_CURRENT_BINARY_DIR}/Jürgen Дом")
 set(installed --installed=${data}/installed)
 
 # What is tested: the program without a report switch lists the components.
@@ -34,6 +35,14 @@ set(installed --installed=${data}/installed)
 # Why it matters: it is the default report and the first thing a user sees.
 add_test(NAME whence-tests.list
   COMMAND ${expect} "-DARGS=${installed}"
+    -DEXPECTED_FILE=${data}/expected/list.txt ${expect_script})
+
+# What is tested: an installation in a directory whose name is not ASCII.
+# Success criteria: stdout is exactly expected/list.txt; exit code 0.
+# Why it matters: on Windows such a path arrives intact only through the
+#   program's manifest, and home directories bear names of people.
+add_test(NAME whence-tests.path-not-ascii
+  COMMAND ${expect} "-DARGS=--installed=${CMAKE_CURRENT_BINARY_DIR}/Jürgen Дом/installed"
     -DEXPECTED_FILE=${data}/expected/list.txt ${expect_script})
 
 # What is tested: --details with every field a component can have.
