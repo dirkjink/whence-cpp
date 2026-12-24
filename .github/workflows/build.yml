@@ -154,7 +154,9 @@ jobs:
         if: always() && env.VCPKG_ROOT != ''
         uses: ./.github/actions/save-vcpkg
 
-  # macOS and Windows (rule TOOL-2), each with two versions of the compiler.
+  # macOS and Windows (rule TOOL-2), each with two versions of the compiler;
+  # macOS 15 on arm64, macOS 26 on x64. The runners macos-26 with arm64 were
+  # often not to be had, and this job is required for a merge.
   # Without vcpkg and without a preset, as somebody installs whence from the
   # source archive; the presets hold flags of GCC and Clang and are for
   # Linux. CMake picks the generator: Makefiles on macOS, the newest Visual
@@ -171,7 +173,7 @@ jobs:
       matrix:
         system:
           - { name: macOS 15, runner: macos-15, flags: -Wall -Wextra -Wpedantic -Wconversion }
-          - { name: macOS 26, runner: macos-26, flags: -Wall -Wextra -Wpedantic -Wconversion }
+          - { name: macOS 26, runner: macos-26-intel, flags: -Wall -Wextra -Wpedantic -Wconversion }
           - { name: Windows 2022, runner: windows-2022, flags: -W4 -permissive- }
           - { name: Windows 2025, runner: windows-2025, flags: -W4 -permissive- }
     env:

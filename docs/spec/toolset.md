@@ -24,8 +24,8 @@ column of each table MUST list exactly the versions that were run.
 The workspace MUST support Linux, the preferred platform, tested on Ubuntu
 24.04 LTS. Other platforms remain possible: workflow jobs and presets MAY
 target them in addition to Linux. Such a platform counts as supported only
-once it is tested ([TOOL-1](#tool-1)); at present these are macOS (15 and
-26) and Windows (Server 2022 and 2025), where the workspace MUST build
+once it is tested ([TOOL-1](#tool-1)); at present these are macOS (15
+on arm64, 26 on x64) and Windows (Server 2022 and 2025), where the workspace MUST build
 without a preset, pass its tests and install. The presets, the scripts in
 `.github/scripts/` and the quality tools are for Linux.
 
