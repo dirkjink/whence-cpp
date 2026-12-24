@@ -16,9 +16,14 @@ rule that a rule here follows.
 
 ### CODE-1: C++20 and C17 {#code-1}
 
-A C++ target MUST require C++20, a C target C17, as a target requirement
-([CMK-6](cmake.md#cmk-6)). A feature of a newer standard MAY be used only
-once every supported compiler implements it.
+*Withdrawn:* 2026-12-24, replaced by CODE-39.
+
+### CODE-39: C++23 and C17 {#code-39}
+
+A C++ target MUST require C++23, a C target C17, as a target requirement
+([CMK-6](cmake.md#cmk-6)). A feature of C++23 or of a newer standard MAY be
+used only once every supported compiler and its standard library implement
+it ([toolset](toolset.md#compilers)).
 
 - *Enforced by:* [review](enforcement.md#review)
 - *Rationale:* [Language standards](../guide/code.md#standards)
@@ -85,7 +90,7 @@ not use (SF.10).
 ### CODE-9: Includes with the package prefix {#code-9}
 
 Every `#include` of a header of the workspace MUST use `<>` and the path
-with the package prefix (`<libwhence/core/text.hpp>`); `""` MUST NOT be
+with the package prefix (`<libwhence/report.hpp>`); `""` MUST NOT be
 used.
 
 - *Enforced by:* [review](enforcement.md#review)
@@ -415,7 +420,7 @@ A TODO MUST read `TODO(<issue or phase>): <next action>`.
 | Former ID | Where | Now |
 | --- | --- | --- |
 | Section 1 | `CONVENTION.md` | [QA-5](quality.md#qa-5) (suppressions), CODE-12; the principles are in the code guide |
-| Section 2 | `CONVENTION.md` | CODE-1, CODE-2; [QA-1](quality.md#qa-1), [QA-2](quality.md#qa-2); [PRE-5](presets.md#pre-5), [PRE-6](presets.md#pre-6) |
+| Section 2 | `CONVENTION.md` | CODE-1 (now CODE-39), CODE-2; [QA-1](quality.md#qa-1), [QA-2](quality.md#qa-2); [PRE-5](presets.md#pre-5), [PRE-6](presets.md#pre-6) |
 | Section 3 | `CONVENTION.md` | CODE-3 to CODE-11 |
 | Section 4 | `CONVENTION.md` | CODE-12 |
 | Section 5 | `CONVENTION.md` | CODE-13 to CODE-21 |

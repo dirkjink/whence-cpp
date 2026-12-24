@@ -9,7 +9,7 @@ if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_CURRENT_BINARY_DIR)
 endif()
 
 project(libwhence VERSION 0.1.0
-  DESCRIPTION "Greets by name; the library package of the template workspace"
+  DESCRIPTION "Reads the third-party components that vcpkg installed for an application"
   LANGUAGES CXX)
 
 # Tests are on by default only when this package is the top-level project.
@@ -72,17 +72,17 @@ configure_file(libwhence/version.hpp.in ${PROJECT_BINARY_DIR}/libwhence/version.
 target_sources(libwhence
   PRIVATE
     libwhence/libwhence.cpp
-    libwhence/core/text.cpp
-    libwhence/details/format.cpp
-  # Public API and public-facing details. Base dir is the package root, so the
-  # include path is <libwhence/...> in the build tree and after installation;
-  # subdirectories are kept: <libwhence/core/text.hpp>.
+    libwhence/private/files.cpp
+    libwhence/private/json.cpp
+    libwhence/private/sha256.cpp
+    libwhence/report.cpp
+  # Public API. Base dir is the package root, so the
+  # include path is <libwhence/...> in the build tree and after installation.
   PUBLIC FILE_SET HEADERS
     BASE_DIRS ${PROJECT_SOURCE_DIR}
     FILES
       libwhence/libwhence.hpp
-      libwhence/core/text.hpp
-      libwhence/details/format.hpp
+      libwhence/report.hpp
   # Generated headers need their own file set: base dirs of one file set must
   # not nest, and the binary dir usually sits below the source dir.
   PUBLIC FILE_SET generated TYPE HEADERS
@@ -94,10 +94,11 @@ target_sources(libwhence
   PRIVATE FILE_SET private TYPE HEADERS
     BASE_DIRS ${PROJECT_SOURCE_DIR}
     FILES
-      libwhence/private/platform_config.hpp
-      libwhence/private/platform.hpp)
+      libwhence/private/files.hpp
+      libwhence/private/json.hpp
+      libwhence/private/sha256.hpp)
 
-target_compile_features(libwhence PUBLIC cxx_std_20)
+target_compile_features(libwhence PUBLIC cxx_std_23)
 if(NOT BUILD_SHARED_LIBS)
   target_compile_definitions(libwhence PUBLIC LIBWHENCE_STATIC_DEFINE)
 endif()
@@ -115,7 +116,7 @@ endif()
 
 # libwhence_add_unit_test(<source>): <source> is relative to the calling
 # directory, so subdirectories can register their own tests.
-# libwhence/details/format.test.cpp -> target libwhence.details.format.test
+# libwhence/private/json.test.cpp -> target libwhence.private.json.test
 function(libwhence_add_unit_test source)
   if(NOT libwhence_unit_tests)
     return()
@@ -129,8 +130,9 @@ function(libwhence_add_unit_test source)
 endfunction()
 
 libwhence_add_unit_test(libwhence/libwhence.test.cpp)
-libwhence_add_unit_test(libwhence/core/text.test.cpp)
-libwhence_add_unit_test(libwhence/details/format.test.cpp)
+libwhence_add_unit_test(libwhence/report.test.cpp)
+libwhence_add_unit_test(libwhence/private/json.test.cpp)
+libwhence_add_unit_test(libwhence/private/sha256.test.cpp)
 
 # --- Fuzz targets -------------------------------------------------------------------
 # A fuzz target (*.fuzz.cpp next to the code, like a unit test) defines
@@ -142,7 +144,7 @@ libwhence_add_unit_test(libwhence/details/format.test.cpp)
 #   fuzz/corpus/<target>/ (static configurations only, as unit tests);
 # - with LIBWHENCE_FUZZING (Clang, preset "fuzz"): a libFuzzer executable,
 #   run by the nightly Fuzz workflow.
-# libwhence/core/text.fuzz.cpp -> target libwhence.core.text.fuzz
+# libwhence/private/json.fuzz.cpp -> target libwhence.private.json.fuzz
 function(libwhence_add_fuzz_target source)
   file(RELATIVE_PATH name ${PROJECT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/${source})
   string(REGEX REPLACE "\\.cpp$" "" name "${name}")
@@ -158,131 +160,8 @@ function(libwhence_add_fuzz_target source)
   endif()
 endfunction()
 
-libwhence_add_fuzz_target(libwhence/core/text.fuzz.cpp)
-
-# --- Platform-specific implementation ---------------------------------------------
-# The one place where a subdirectory gets its own CMakeLists.txt: it is added
-# conditionally. It only contributes sources and unit tests to libwhence; target,
-# file sets and properties stay here.
-set(LIBWHENCE_PLATFORM "auto" CACHE STRING "Platform implementation: auto, posix or generic")
-set_property(CACHE LIBWHENCE_PLATFORM PROPERTY STRINGS auto posix generic)
-if(LIBWHENCE_PLATFORM STREQUAL "auto")
-  if(UNIX)
-    set(libwhence_platform posix)
-  else()
-    set(libwhence_platform generic)
-  endif()
-elseif(LIBWHENCE_PLATFORM MATCHES "^(posix|generic)$")
-  set(libwhence_platform ${LIBWHENCE_PLATFORM})
-else()
-  message(FATAL_ERROR "LIBWHENCE_PLATFORM must be auto, posix or generic, not '${LIBWHENCE_PLATFORM}'")
-endif()
-add_subdirectory(libwhence/${libwhence_platform})
-
-# --- Platform configuration ---------------------------------------------------------
-# libwhence/private/platform_config.hpp is the one file that tests the
-# compiler's and the platform's macros (PLAT-4); code reads its flags with
-# LIBWHENCE_IS(<flag>) (PLAT-5). Its unit test compares the flags with what
-# CMake found; the tests below it show that a mistake does not compile and,
-# with Clang, that the header names every target it knows (PLAT-6). They call
-# the compiler directly with GCC's and Clang's options, so not with MSVC's
-# (TOOL-5).
-if(libwhence_unit_tests)
-  if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    set(libwhence_expected_os OS_LINUX)
-  elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
-    set(libwhence_expected_os OS_MACOS)
-  elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows")
-    set(libwhence_expected_os OS_WINDOWS)
-  else()
-    set(libwhence_expected_os UNSUPPORTED_OS)
-  endif()
-  if(CMAKE_CXX_COMPILER_ID MATCHES "^(Clang|AppleClang|IntelLLVM)$")
-    set(libwhence_expected_compiler COMPILER_CLANG)
-  elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    set(libwhence_expected_compiler COMPILER_GCC)
-  elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
-    set(libwhence_expected_compiler COMPILER_MSVC)
-  else()
-    set(libwhence_expected_compiler UNSUPPORTED_COMPILER)
-  endif()
-  # CMAKE_CXX_COMPILER_VERSION as whence::details::compiler_version counts:
-  # major * 10'000'000 + minor * 100'000 + patch (13.3.0, 19.40.33811.0).
-  string(REGEX MATCH "^([0-9]+)(\\.([0-9]+))?(\\.([0-9]+))?" unused "${CMAKE_CXX_COMPILER_VERSION}")
-  set(libwhence_version_parts "${CMAKE_MATCH_1}" "${CMAKE_MATCH_3}" "${CMAKE_MATCH_5}")
-  list(TRANSFORM libwhence_version_parts REPLACE "^$" "0")
-  list(GET libwhence_version_parts 0 libwhence_major)
-  list(GET libwhence_version_parts 1 libwhence_minor)
-  list(GET libwhence_version_parts 2 libwhence_patch)
-  math(EXPR libwhence_expected_compiler_version
-    "${libwhence_major} * 10000000 + ${libwhence_minor} * 100000 + ${libwhence_patch}")
-  libwhence_add_unit_test(libwhence/private/platform_config.test.cpp)
-  target_compile_definitions(libwhence.private.platform_config.test PRIVATE
-    LIBWHENCE_TEST_EXPECTED_OS=${libwhence_expected_os}
-    LIBWHENCE_TEST_EXPECTED_COMPILER=${libwhence_expected_compiler}
-    LIBWHENCE_TEST_EXPECTED_COMPILER_VERSION=${libwhence_expected_compiler_version})
-endif()
-if(libwhence_unit_tests AND NOT MSVC)
-  set(libwhence_compile_check ${CMAKE_COMMAND}
-    -DCOMPILER=${CMAKE_CXX_COMPILER} -DINCLUDE_DIR=${PROJECT_SOURCE_DIR})
-  set(libwhence_compile_check_script -P ${PROJECT_SOURCE_DIR}/cmake/libwhence-expect-compile-error.cmake)
-
-  # What is tested: a flag name that does not exist, read in #if.
-  # Success criteria: platform_config.test.cpp with the flag OS_LINUXX does
-  #   not compile, and the diagnostic is the preprocessor's (GCC: "missing
-  #   binary operator", Clang: the undefined LIBWHENCE_FLAG_OS_LINUXX).
-  # Why it matters: with #ifdef or a flag defined as 0 or 1, a mistyped name
-  #   is false and the code silently takes the other branch (PLAT-5).
-  add_test(NAME libwhence.private.platform_config.unknown-flag
-    COMMAND ${libwhence_compile_check}
-      "-DOPTIONS=-DLIBWHENCE_TEST_EXPECTED_OS=OS_LINUXX -DLIBWHENCE_TEST_EXPECTED_COMPILER=${libwhence_expected_compiler}"
-      -DSOURCE=${PROJECT_SOURCE_DIR}/libwhence/private/platform_config.test.cpp
-      "-DEXPECTED=missing binary operator|LIBWHENCE_FLAG_OS_LINUXX"
-      ${libwhence_compile_check_script})
-
-  # What is tested: a file that reads a flag without including the header.
-  # Success criteria: platform_config_not_included.cpp does not compile, and
-  #   the diagnostic is the preprocessor's (GCC: "missing binary operator",
-  #   Clang: the undefined LIBWHENCE_IS).
-  # Why it matters: a forgotten include would otherwise make every flag false
-  #   in that file, the mistake -Wundef catches only where whoever builds
-  #   switches it on (PLAT-5).
-  add_test(NAME libwhence.private.platform_config.not-included
-    COMMAND ${libwhence_compile_check}
-      -DSOURCE=${PROJECT_SOURCE_DIR}/libwhence/private/platform_config_not_included.cpp
-      "-DEXPECTED=missing binary operator|LIBWHENCE_IS"
-      ${libwhence_compile_check_script})
-
-  # What is tested: the header on a target it does not know, simulated by
-  #   removing the macros it recognizes an operating system by (__linux__,
-  #   __APPLE__, _WIN32), so that the test holds on each of them.
-  # Success criteria: platform_config.test.cpp does not compile, with the
-  #   header's own message "unsupported operating system".
-  # Why it matters: a target the header does not know must stop the build,
-  #   not leave every operating system flag undefined or false (PLAT-4).
-  add_test(NAME libwhence.private.platform_config.unsupported-os
-    COMMAND ${libwhence_compile_check}
-      "-DOPTIONS=-U__linux__ -U__APPLE__ -U_WIN32 -DLIBWHENCE_TEST_EXPECTED_OS=${libwhence_expected_os} -DLIBWHENCE_TEST_EXPECTED_COMPILER=${libwhence_expected_compiler}"
-      -DSOURCE=${PROJECT_SOURCE_DIR}/libwhence/private/platform_config.test.cpp
-      "-DEXPECTED=unsupported operating system"
-      ${libwhence_compile_check_script})
-endif()
-if(libwhence_unit_tests AND NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "^(Clang|AppleClang)$")
-  # What is tested: the header compiled for Linux, macOS, Windows with
-  #   clang-cl and with MinGW, MSVC and GCC simulated there, and for Android
-  #   and iOS, with Clang's --target (cmake/libwhence-check-targets.cmake).
-  # Success criteria: each known target compiles with the flags of its
-  #   operating system and compiler, checked by a static_assert, and Android
-  #   and iOS stop with "unsupported operating system".
-  # Why it matters: the workspace builds on Linux only (TOOL-2); this is the
-  #   one check that the macOS and Windows branches name their targets,
-  #   from the macros Clang predefines for them (PLAT-6).
-  add_test(NAME libwhence.private.platform_config.targets
-    COMMAND ${CMAKE_COMMAND}
-      -DCOMPILER=${CMAKE_CXX_COMPILER} -DINCLUDE_DIR=${PROJECT_SOURCE_DIR}
-      -DSOURCE=${PROJECT_SOURCE_DIR}/libwhence/private/platform_config.test.cpp
-      -P ${PROJECT_SOURCE_DIR}/cmake/libwhence-check-targets.cmake)
-endif()
+libwhence_add_fuzz_target(libwhence/libwhence.fuzz.cpp)
+libwhence_add_fuzz_target(libwhence/private/json.fuzz.cpp)
 
 # --- API reference ----------------------------------------------------------------
 if(LIBWHENCE_BUILD_API_DOCS)

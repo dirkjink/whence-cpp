@@ -1,0 +1,11 @@
+alpha 1.2.0#1 (MIT)
+===================
+
+Copyright (c) Alpha authors
+
+Permission is hereby granted.
+
+beta 2.0 (see license text)
+===========================
+
+Beta terms

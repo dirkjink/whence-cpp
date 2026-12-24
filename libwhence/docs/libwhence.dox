@@ -1,9 +1,14 @@
 /// \mainpage libwhence API reference
 ///
-/// libwhence greets by name. It is the library package of the whence-cpp
-/// workspace, a template for C++ projects with the P1204R0 layout: a project
-/// built from the template replaces it with its own libraries and keeps the
-/// way they are documented.
+/// libwhence reads the third-party components that vcpkg installed for an
+/// application, with licenses, origins and patches, and writes the inventory
+/// as JSON and as an SPDX document. It needs only the standard library.
+///
+/// \code{.cpp}
+/// const auto components =
+///     whence::read_components("vcpkg_installed/x64-linux");
+/// std::cout << whence::to_json(components);
+/// \endcode
 ///
 /// Include the headers with the package prefix, as listed on each file's
 /// page: `#include <libwhence/libwhence.hpp>`. In CMake:
@@ -17,8 +22,5 @@
 /// <a href="../../">documentation site</a>.
 
 /// \namespace whence
-/// \brief Everything libwhence declares. Submodules are nested namespaces
-/// (whence::core).
-
-/// \namespace whence::core
-/// \brief Text building blocks that whence::greet() is made of.
+/// \brief Everything libwhence declares. whence::read_components() reads
+/// an installation; whence::to_json() and whence::to_spdx() write reports.

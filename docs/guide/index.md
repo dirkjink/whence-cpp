@@ -7,6 +7,12 @@ where the guide and the specification seem to differ, the specification
 applies. Why a choice was made at the time is in the
 [decision records](../decisions/0002-docs-structure.md).
 
+The guide comes from the template
+[cmake-canonical](https://github.com/dirkjink/cmake-canonical). Its code
+excerpts show the template's example, a library that greets by name, under
+the names of this project: `core/text.hpp`, `utility.hpp`, the platform
+directories and the nested workspace `greet` do not exist here.
+
 ## By task
 
 | Task | Read |

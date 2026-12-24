@@ -39,15 +39,13 @@ python3 .github/scripts/generate-test-catalog.py --check   # every test has a ra
 # Fuzzing (Clang only): libFuzzer + ASan + UBSan; every static test run replays the corpus anyway
 CXX=clang++-20 cmake --preset fuzz && cmake --build --preset fuzz
 mkdir -p /tmp/corpus   # libFuzzer adds new inputs to the first directory, which must exist
-build/fuzz/libwhence/libwhence.core.text.fuzz -max_total_time=60 /tmp/corpus libwhence/fuzz/corpus/libwhence.core.text.fuzz
+build/fuzz/libwhence/libwhence.private.json.fuzz -max_total_time=60 /tmp/corpus libwhence/fuzz/corpus/libwhence.private.json.fuzz
 
 # Docs site locally, after the docs workflow preset; in a venv with
 # pip install --require-hashes -r .github/docs-requirements.txt
 # one --filter per package's source directory, as the Docs workflow takes
 # them from the layout discovery
 gcovr --root . --filter 'libwhence/libwhence/' --filter 'whence/whence/' \
-      --filter 'workspaces/greet/phrasec/phrasec/' --filter 'workspaces/greet/libgreet/libgreet/' \
-      --filter 'workspaces/greet/greet/greet/' \
       --exclude '.*\.test\.cpp$' --exclude '.*\.fuzz\.cpp$' \
       --gcov-executable gcov-13 --html-details build/docs/coverage/index.html build/docs
 python3 .github/scripts/generate-test-catalog.py && python3 .github/scripts/generate-doc-pages.py
@@ -239,7 +237,7 @@ generators; the selected files need no other build.
 
 On the template *(tested)*: a naming violation in
 `libwhence/libwhence/details/format.hpp` fails in the three source files that
-include it; a changed `whence/whence/utility.cpp` is analyzed alone; a change
+include it; a changed `whence/whence/options.cpp` is analyzed alone; a change
 to `docs/` analyzes nothing; a change to `libwhence/CMakeLists.txt` or
 `libwhence/libwhence/posix/CMakeLists.txt` builds the whole preset; a changed
 `texts.phrases` analyzes `libgreet.cpp`, which includes the header

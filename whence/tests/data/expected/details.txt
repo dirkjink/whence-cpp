@@ -1,0 +1,20 @@
+alpha 1.2.0#1
+  Description     First letter
+  License         MIT
+  License SHA-256 990f8d5b4b953874f511319faf1c09f7b2466f4f66fc12924edef5f81567f20a
+  Homepage        https://example.org/alpha
+  Package URL     pkg:vcpkg/alpha@1.2.0?triplet=x64-linux
+  Package ABI     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  Recipe          git+https://github.com/Microsoft/vcpkg#ports/alpha
+  Source          example/alpha
+    Location      git+https://github.com/example/alpha@v1.2.0
+    SHA-512       11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+  Patch           fix-crash.patch
+
+beta 2.0
+  Description     Second letter
+  License         see license text
+  License SHA-256 0c18b061b4db3ca52f71615429c9ec22daf7b31ed7318fceb71b1182e2ca09f1
+  Package URL     pkg:vcpkg/beta@2.0?triplet=x64-linux
+  Package ABI     bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  Recipe          NOASSERTION

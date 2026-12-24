@@ -1,4 +1,4 @@
-# CMake layout based on P1204R0 (Canonical Project Structure)
+# whence
 
 [![Build](https://github.com/dirkjink/whence-cpp/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/dirkjink/whence-cpp/actions/workflows/build.yml)
 [![CodeQL](https://github.com/dirkjink/whence-cpp/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/dirkjink/whence-cpp/actions/workflows/codeql.yml)
@@ -6,39 +6,97 @@
 [![Coverage](https://dirkjink.github.io/whence-cpp/coverage/badge.svg)](https://dirkjink.github.io/whence-cpp/coverage/)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dirkjink/whence-cpp/badge)](https://scorecard.dev/viewer/?uri=github.com/dirkjink/whence-cpp)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![C++](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white)](https://en.cppreference.com/w/cpp/20)
+[![C++](https://img.shields.io/badge/C%2B%2B-23-00599C?logo=cplusplus&logoColor=white)](https://en.cppreference.com/w/cpp/23)
 
-A workspace of independent packages. Each package follows the P1204R0 layout
-and builds, tests and installs on its own; the top-level `CMakeLists.txt` only
-composes them. Groups of packages that may later move into a repository of
-their own live in nested workspaces below `workspaces/`, which build on their
-own too.
+Where does it come from? `whence` lists the third-party components that
+[vcpkg](https://vcpkg.io) installed for a C++ application: versions, licenses,
+origins, patches and the SBOM. It is a console program and a library in plain
+C++23, without dependencies of its own.
 
-
-```
-workspace/
-├── CMakeLists.txt            # composes the nested workspaces and packages, nothing else
-├── CMakePresets.json         # includes the policy; presets docs and fuzz with the packages' options
-├── CMakePresets.policy.json  # build policy: warnings, -Werror, static/shared, tidy, asan; same in every workspace
-├── vcpkg.json                # vcpkg manifest: the dependencies of every package, nested ones included
-├── vcpkg-configuration.json  # vcpkg registry, pinned to a commit
-├── CONVENTION.md             # the most important conventions on one page, with their rule IDs
-├── CONTRIBUTING.md           # how to contribute; points to the specification and the guide
-├── SECURITY.md               # how to report a vulnerability; security measures in place
-├── docs/                     # the documentation: specification, guide, decision records
-├── libwhence/                 # library package
-├── whence/                    # program package
-├── workspaces/               # nested workspaces, nothing else (removed by the adoption)
-│   └── greet/                # a workspace of its own: phrasec/, libgreet/, greet/, presets, manifest
-└── build/                    # everything a build creates; ignored
+```console
+$ whence --installed build/vcpkg_installed
+NAME           VERSION   LICENSE  PATCHES  HOMEPAGE
+nlohmann-json  3.12.0#2  MIT      2        https://github.com/nlohmann/json
+zlib           1.4       Zlib     1        https://www.zlib.net/
 ```
 
-## Quick start
+## Usage
+
+`whence [report] [options]` prints one report to standard output:
+
+| Report | Prints |
+| --- | --- |
+| `--list` | table of name, version, license, patches and homepage (default) |
+| `--details` | everything known about each component except its license text |
+| `--licenses` | the complete license texts |
+| `--patches` | recipe and patches of each component with their SHA-256; with `--ports` also their content |
+| `--fingerprint` | one SHA-256 over the whole inventory |
+| `--json` | the whole inventory as JSON, license texts included |
+| `--sbom` | one SPDX 2.3 document for the application |
+| `--help`, `--version` | the usage, the version |
+
+| Option | Meaning |
+| --- | --- |
+| `--installed <dir>` | the vcpkg installation (default: `vcpkg_installed`) |
+| `--triplet <name>` | the triplet; needed only if several are installed |
+| `--component <name>` | only this component; may be repeated |
+| `--ports <dir>` | with `--patches`: a directory with vcpkg ports, such as `$VCPKG_ROOT/ports` or an overlay; may be repeated |
+| `--app-name`, `--app-version` | with `--sbom`: the application, both required |
+| `--source-url <url>` | with `--sbom`: where recipients find the sources and patches |
+
+The exit code is 0 on success, 1 on failure and 2 for a wrong command line.
+
+```sh
+whence --installed build/vcpkg_installed --licenses > THIRD-PARTY-LICENSES.txt
+whence --installed build/vcpkg_installed --sbom --app-name demo --app-version 1.0.0 > demo.spdx.json
+whence --installed build/vcpkg_installed --patches --ports "$VCPKG_ROOT/ports" --component zlib
+```
+
+## What to know
+
+- **Everything installed is listed**, also tools and test libraries that the
+  application does not ship. Only vcpkg's own helpers (`vcpkg-*`) are left out.
+  Install without test features to get what ships.
+- **Only vcpkg is read.** Submodules, FetchContent, copied code and system
+  libraries do not appear.
+- **The license is what the port declares.** Where it declares none, the list
+  says `see license text`.
+- **A patch belongs to the port**, which may apply it only on some platforms.
+  Changes that a recipe makes without a patch file show only in the recipe.
+- **`--patches --ports` refuses changed files:** it prints a file only if its
+  SHA-256 is the one recorded at build time.
+- **The fingerprint is a checksum, not a signature.** It changes with name,
+  version, license, license text, recipe and patches, and not with compiler
+  or platform as such.
+- **It is no legal advice.** Whether listing a license fulfills it is a question
+  for a lawyer.
+
+## Library
+
+The program is a thin layer over `libwhence`
+([API reference](https://dirkjink.github.io/whence-cpp/api/libwhence/)):
+
+```cmake
+find_package(libwhence 0.1 CONFIG REQUIRED)
+target_link_libraries(app PRIVATE whence::whence)
+```
+
+```cpp
+#include <libwhence/libwhence.hpp>
+
+for (const auto& component : whence::read_components("vcpkg_installed/x64-linux")) {
+  std::cout << component.name << ' ' << component.version << '\n';
+}
+```
+
+## Building
+
+Linux with GCC 13 or Clang 18 or newer, CMake 3.28 and Ninja:
 
 ```sh
 export VCPKG_ROOT=~/vcpkg                         # vcpkg setup: docs/guide/vcpkg.md
 cmake --workflow --preset ci                      # static, Release, -Werror, all tests
-cmake --preset tidy && cmake --build --preset tidy   # clang-tidy, findings are errors
+build/ci/whence/whence --help
 ```
 
 Every other check and preset, and how to run it locally:
@@ -46,7 +104,19 @@ Every other check and preset, and how to run it locally:
 every pull request; [docs/spec/enforcement.md](docs/spec/enforcement.md)
 lists each check and the rules it enforces.
 
+```
+workspace/
+├── libwhence/                # library package: reads the installation, writes the reports
+├── whence/                   # program package: command line and console output
+├── docs/                     # specification, guide, decision records
+└── build/                    # everything a build creates; ignored
+```
+
 ## Documentation
+
+The project started from the template
+[cmake-canonical](https://github.com/dirkjink/cmake-canonical) and follows its
+layout and rules, with C++23 in place of C++20.
 
 The rules are in the **specification** ([docs/spec/](docs/spec/index.md)):
 each rule has an ID and names what enforces it, from the

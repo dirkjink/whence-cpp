@@ -1,0 +1,122 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "demo-1.0.0",
+  "documentNamespace": "https://spdx.org/spdxdocs/demo-1.0.0-7a79ff52282339f907c9642ca238f59369c390efbaa7a8c26da472c4dd2ed0a8",
+  "comment": "Third-party inventory fingerprint: b5893902e4681426788235c9416e3bb5d4cf72b4e3899bd48327f542bad5b733",
+  "creationInfo": {
+    "created": "2023-11-14T22:13:20Z",
+    "creators": [
+      "Tool: whence-0.0.0"
+    ]
+  },
+  "packages": [
+    {
+      "name": "demo",
+      "SPDXID": "SPDXRef-Application",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "versionInfo": "1.0.0",
+      "sourceInfo": "Third-party sources and patches: https://example.org/demo/"
+    },
+    {
+      "name": "alpha",
+      "SPDXID": "SPDXRef-Package-alpha",
+      "downloadLocation": "git+https://github.com/Microsoft/vcpkg#ports/alpha",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "versionInfo": "1.2.0#1",
+      "homepage": "https://example.org/alpha",
+      "description": "First letter",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:vcpkg/alpha@1.2.0?triplet=x64-linux"
+        }
+      ]
+    },
+    {
+      "name": "fix-crash.patch",
+      "SPDXID": "SPDXRef-Patch-alpha-0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "primaryPackagePurpose": "FILE",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "78d08cabb68291b2ea8cc9355309d0966c24a12aff30cdc97ca1b68b079d1bf5"
+        }
+      ]
+    },
+    {
+      "name": "example/alpha",
+      "SPDXID": "SPDXRef-Source-alpha-0",
+      "downloadLocation": "git+https://github.com/example/alpha@v1.2.0",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+        }
+      ]
+    },
+    {
+      "name": "beta",
+      "SPDXID": "SPDXRef-Package-beta",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "versionInfo": "2.0",
+      "description": "Second letter",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:vcpkg/beta@2.0?triplet=x64-linux"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Application"
+    },
+    {
+      "spdxElementId": "SPDXRef-Application",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-Package-alpha"
+    },
+    {
+      "spdxElementId": "SPDXRef-Patch-alpha-0",
+      "relationshipType": "PATCH_FOR",
+      "relatedSpdxElement": "SPDXRef-Package-alpha"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-alpha",
+      "relationshipType": "GENERATED_FROM",
+      "relatedSpdxElement": "SPDXRef-Source-alpha-0"
+    },
+    {
+      "spdxElementId": "SPDXRef-Application",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-Package-beta"
+    }
+  ]
+}

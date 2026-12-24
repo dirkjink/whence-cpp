@@ -22,21 +22,95 @@ else()
 endif()
 
 # Each test runs the program through expect-output.cmake, which checks the
-# exit code and the whole output.
+# exit code and the whole output, on the vcpkg installation in data/.
 set(expect ${CMAKE_COMMAND} -DPROGRAM=${whence_exe})
 set(expect_script -P ${CMAKE_CURRENT_SOURCE_DIR}/expect-output.cmake)
+set(data ${CMAKE_CURRENT_SOURCE_DIR}/data)
+set(installed --installed=${data}/installed)
 
-# What is tested: the program greets the name given as its first argument.
-# Success criteria: `whence CMake` prints exactly the line "Hello, <CMake>!"
-#   and exits with 0.
-# Why it matters: it runs the built or the installed binary, as a user does.
-add_test(NAME whence-tests.basics
-  COMMAND ${expect} -DARGS=CMake "-DEXPECTED=Hello, <CMake>!" ${expect_script})
+# What is tested: the program without a report switch lists the components.
+# Success criteria: stdout is exactly expected/list.txt: alpha and beta, not
+#   vcpkg's helper port; exit code 0.
+# Why it matters: it is the default report and the first thing a user sees.
+add_test(NAME whence-tests.list
+  COMMAND ${expect} "-DARGS=${installed}"
+    -DEXPECTED_FILE=${data}/expected/list.txt ${expect_script})
 
-# What is tested: the program without arguments greets the default name.
-# Success criteria: `whence` prints exactly the line "Hello, <World>!" and
-#   exits with 0.
-# Why it matters: the default is documented behavior; it must not turn into
-#   an empty name or a crash on a missing argument.
-add_test(NAME whence-tests.default-name
-  COMMAND ${expect} "-DEXPECTED=Hello, <World>!" ${expect_script})
+# What is tested: --details with every field a component can have.
+# Success criteria: stdout is exactly expected/details.txt; exit code 0.
+# Why it matters: origin, checksums and patches are what a recipient compares
+#   with the upstream project.
+add_test(NAME whence-tests.details
+  COMMAND ${expect} "-DARGS=${installed};--details"
+    -DEXPECTED_FILE=${data}/expected/details.txt ${expect_script})
+
+# What is tested: --licenses prints the license texts of all components.
+# Success criteria: stdout is exactly expected/licenses.txt; exit code 0.
+# Why it matters: MIT, BSD and others require the text itself, not its name.
+add_test(NAME whence-tests.licenses
+  COMMAND ${expect} "-DARGS=${installed};--licenses"
+    -DEXPECTED_FILE=${data}/expected/licenses.txt ${expect_script})
+
+# What is tested: --patches with --ports and --component prints recipe and
+#   patch of one component.
+# Success criteria: stdout is exactly expected/patches.txt; exit code 0.
+# Why it matters: it shows what was changed compared with upstream.
+add_test(NAME whence-tests.patches
+  COMMAND ${expect}
+    "-DARGS=${installed};--patches;--ports=${data}/ports;--component=alpha"
+    -DEXPECTED_FILE=${data}/expected/patches.txt ${expect_script})
+
+# What is tested: --patches when the port was changed since the build.
+# Success criteria: exit code 1 and a message that names the component; no
+#   content of the changed file on stdout.
+# Why it matters: a patch that was not built in must not be passed on as the
+#   one that was.
+add_test(NAME whence-tests.changed-port
+  COMMAND ${expect}
+    "-DARGS=${installed};--patches;--ports=${data}/ports;--component=beta"
+    -DEXPECTED_FILE=${data}/expected/changed-port.txt
+    -DEXIT_CODE=1 "-DEXPECTED_ERROR=component beta: no directory" ${expect_script})
+
+# What is tested: --fingerprint against a hash computed independently, with
+#   Python's hashlib, from the documented fields.
+# Success criteria: stdout is exactly expected/fingerprint.txt; exit code 0.
+# Why it matters: the value is stored and compared; a change of its
+#   definition would report every inventory as changed.
+add_test(NAME whence-tests.fingerprint
+  COMMAND ${expect} "-DARGS=${installed};--fingerprint"
+    -DEXPECTED_FILE=${data}/expected/fingerprint.txt ${expect_script})
+
+# What is tested: --json prints the whole inventory.
+# Success criteria: stdout is exactly expected/inventory.json; exit code 0.
+# Why it matters: other programs read it, such as an About window.
+add_test(NAME whence-tests.json
+  COMMAND ${expect} "-DARGS=${installed};--json"
+    -DEXPECTED_FILE=${data}/expected/inventory.json ${expect_script})
+
+# What is tested: --sbom with SOURCE_DATE_EPOCH.
+# Success criteria: stdout is exactly expected/sbom.spdx.json, the creation
+#   time included; exit code 0.
+# Why it matters: the SBOM is passed on, and the same build must give the
+#   same document.
+add_test(NAME whence-tests.sbom
+  COMMAND ${expect}
+    "-DARGS=${installed};--sbom;--app-name=demo;--app-version=1.0.0;--source-url=https://example.org/demo/"
+    -DEXPECTED_FILE=${data}/expected/sbom.spdx.json ${expect_script})
+set_tests_properties(whence-tests.sbom PROPERTIES
+  ENVIRONMENT SOURCE_DATE_EPOCH=1700000000)
+
+# What is tested: the exit code of a wrong command line.
+# Success criteria: exit code 2, the switch in the message, no output.
+# Why it matters: a script tells a mistake of its own from a problem with the
+#   installation by the exit code.
+add_test(NAME whence-tests.usage-error
+  COMMAND ${expect} -DARGS=--licences -DEXIT_CODE=2 # codespell:ignore licences
+    "-DEXPECTED_ERROR=unknown argument" ${expect_script})
+
+# What is tested: a directory that holds no vcpkg installation.
+# Success criteria: exit code 1 and a message, no output.
+# Why it matters: an empty list with exit code 0 would claim that the
+#   application has no third-party components.
+add_test(NAME whence-tests.no-installation
+  COMMAND ${expect} "-DARGS=--installed=${data}/ports" -DEXIT_CODE=1
+    "-DEXPECTED_ERROR=no vcpkg packages" ${expect_script})
