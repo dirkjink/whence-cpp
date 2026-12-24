@@ -259,6 +259,8 @@ std::optional<std::string> read_port_file(
   return std::nullopt;
 }
 
+// The definition of whence-v1, docs/fingerprint.md. It never changes: another
+// calculation needs another fingerprint_schema.
 std::string fingerprint(std::span<const Component> components) {
   std::string inventory;
   for (const Component& component : components) {
@@ -274,6 +276,6 @@ std::string fingerprint(std::span<const Component> components) {
     }
     inventory.push_back('\n');
   }
-  return details::sha256(inventory);
+  return std::format("{}:{}", fingerprint_schema, details::sha256(inventory));
 }
 }  // namespace whence

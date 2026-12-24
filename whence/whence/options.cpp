@@ -142,7 +142,8 @@ Reports (one at a time):
   --licenses           the complete license texts
   --patches            the recipe and the patches of each component with
                        their SHA-256; with --ports also their content
-  --fingerprint        one SHA-256 over the whole inventory
+  --fingerprint        one SHA-256 over the whole inventory, after the name
+                       of the schema that defines it
   --json               the whole inventory as JSON, license texts included
   --sbom               one SPDX 2.3 document for the application
   -h, --help           this text
