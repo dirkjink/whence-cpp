@@ -27,7 +27,7 @@
 # cache").
 # Sets VCPKG_ROOT, VCPKG_BINARY_SOURCES, X_VCPKG_REGISTRIES_CACHE and
 # VCPKG_DISABLE_METRICS for the following steps. The repository itself must already be checked out.
-# Linux only: the workspace supports no other platform (docs/spec/toolset.md).
+# For the Linux jobs only; those for macOS and Windows build without vcpkg.
 
 name: Set up vcpkg
 description: vcpkg at the registry baseline, with a binary and a registry cache

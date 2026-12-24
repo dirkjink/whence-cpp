@@ -154,7 +154,7 @@ jobs:
         if: always() && env.VCPKG_ROOT != ''
         uses: ./.github/actions/save-vcpkg
 
-  # macOS and Windows (rule TOOL-8), each with two versions of the compiler.
+  # macOS and Windows (rule TOOL-2), each with two versions of the compiler.
   # Without vcpkg and without a preset, as somebody installs whence from the
   # source archive; the presets hold flags of GCC and Clang and are for
   # Linux. CMake picks the generator: Makefiles on macOS, the newest Visual

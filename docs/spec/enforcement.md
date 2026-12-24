@@ -32,7 +32,7 @@ run.
 - *Runs:* jobs "Linux (gcc-13, gcc-14, clang-18, clang-20)" with the
   workflow preset `ci`; jobs "Preset multi, shared, asan" (gcc-13); the
   Docs workflow with the preset `docs`.
-- *Enforces:* LAY-11, CMK-20, PRE-4, PRE-6, CODE-2, PLAT-5, QA-1, QA-2, TOOL-3, TOOL-5, TOOL-8.
+- *Enforces:* LAY-11, CMK-20, PRE-4, PRE-6, CODE-2, PLAT-5, QA-1, QA-2, TOOL-3, TOOL-5, TOOL-2.
 
 ### macOS and Windows {#desktop}
 
@@ -40,7 +40,7 @@ run.
   warning, passes every test and installs; the program's tests then pass
   against the installation.
 - *Runs:* jobs "macOS 15", "macOS 26", "Windows 2022" and "Windows 2025".
-- *Enforces:* PLAT-3, TOOL-5, TOOL-8.
+- *Enforces:* PLAT-3, TOOL-5, TOOL-2.
 
 ### Unit and functional tests {#tests}
 

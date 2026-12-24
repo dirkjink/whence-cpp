@@ -16,7 +16,7 @@ CI runs one version of each tool, the one its workflows name; the other
 versions in the tables were run by hand at the date the specification
 gives.
 
-The presets are for Linux ([TOOL-8](../spec/toolset.md#tool-8)): they use
+Linux is the preferred platform, and the presets are for Linux ([TOOL-2](../spec/toolset.md#tool-2)): they use
 flags of GCC and Clang. The jobs for macOS and Windows build without them,
 with the compilers of the runner images.
 IDE support comes from the vendors' documentation and is not tested here

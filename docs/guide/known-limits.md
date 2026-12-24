@@ -21,7 +21,7 @@ a defined handling.
 ## Not tested
 
 - **Shared libraries on macOS and Windows:** both are tested with static
-  libraries ([TOOL-8](../spec/toolset.md#tool-8)). The export macros are
+  libraries ([TOOL-2](../spec/toolset.md#tool-2)). The export macros are
   tested with hidden visibility only, not as `dllexport`/`dllimport`. A project built on this template that has to
   ship Windows DLLs can start from NewGUI, which builds its libraries as
   DLLs with MSVC 2022 in CI

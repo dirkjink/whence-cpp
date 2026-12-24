@@ -5,7 +5,7 @@ hold code for one platform and the switch between them, and the build
 configuration header that tests the target where a preprocessor condition
 remains. Keywords and the rule format: [specification](index.md). Reasons
 and the procedure for adding a platform: [platform guide](../guide/platform.md).
-Which platforms the workspace supports is [TOOL-8](toolset.md#tool-8);
+Which platforms the workspace supports is [TOOL-2](toolset.md#tool-2);
 how a conditionally added subdirectory is built,
 [CMK-11](cmake.md#cmk-11); the POSIX feature macro and the fallback of a
 compiler builtin, [CODE-2](code.md#code-2).

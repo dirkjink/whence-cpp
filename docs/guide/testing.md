@@ -136,6 +136,12 @@ as a program that must fail to link, names that test instead:
 int main() { return whence::internal_function(); }
 ```
 
+An `add_test()` that runs a program instead of a test source of its own
+needs the block directly above it; a blank line or a command in between
+separates the two, and the check reports the test. Where a helper function
+names the test's source through a variable, only the build knows the
+source: the page generation, not `--check`, finds a missing block there.
+
 ```sh
 python3 .github/scripts/generate-test-catalog.py --check   # every test has a well-formed block
 ```

@@ -3,7 +3,7 @@
 Why code that depends on the build target is organized the way it is, and
 how a platform is added. The rules are in the specification:
 [platform code](../spec/platform.md) (PLAT-1 to PLAT-6). Which platforms
-the workspace supports is [TOOL-8](../spec/toolset.md#tool-8), with the
+the workspace supports is [TOOL-2](../spec/toolset.md#tool-2), with the
 compilers of [TOOL-5](../spec/toolset.md#tool-5). Statements marked
 *(tested)* were verified on this workspace with the tool versions of
 [toolset](../spec/toolset.md).
@@ -244,9 +244,10 @@ registered.
 
 ## Adding a platform {#adding-a-platform}
 
-1. **Support it:** extend [TOOL-8](../spec/toolset.md#tool-8) and the
-   tables of the toolset, with CI jobs and presets for it; supported means
-   tested ([TOOL-1](../spec/toolset.md#tool-1)).
+1. **Support it:** [TOOL-2](../spec/toolset.md#tool-2) allows other
+   platforms next to Linux. Add CI jobs for it, then name it in TOOL-2 and
+   the tables of the toolset; supported means tested
+   ([TOOL-1](../spec/toolset.md#tool-1)).
 2. **A directory, if the code differs:** `<package>/<package>/<platform>/`
    with a `CMakeLists.txt` that adds its sources and its unit test, the
    definitions of the declarations in `private/`

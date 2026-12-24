@@ -54,7 +54,7 @@ presets. The clangd extension uses `.clangd`, which points to `build/dev`
 ## Visual Studio
 
 CI builds the workspace with MSVC on the command line, without a preset
-([TOOL-8](../spec/toolset.md#tool-8)). The IDE is not tested. Expected
+([TOOL-2](../spec/toolset.md#tool-2)). The IDE is not tested. Expected
 problems with the presets:
 
 - **Schema version:** Microsoft documents preset support up to schema
