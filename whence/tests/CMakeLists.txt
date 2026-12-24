@@ -140,3 +140,58 @@ add_test(NAME whence-tests.vulnerabilities-offline
 set_tests_properties(whence-tests.vulnerabilities-offline PROPERTIES
   ENVIRONMENT FAKE_CURL_FAILS=1
   ENVIRONMENT_MODIFICATION "${fake_curl}")
+
+# The test whence-tests.attach takes whence from the build tree or from the
+# installation. The build tree has no installed package: a package
+# configuration with the built program and the function of the source tree
+# stands in.
+set(attach_tree ${CMAKE_CURRENT_BINARY_DIR}/attach)
+set(attach_options "-DDATA=${data}")
+set(attach_build_config)
+set(attach_test_config)
+if(TARGET whence)
+  get_property(multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+  if(multi_config)
+    string(APPEND attach_tree /$<CONFIG>)
+    set(attach_build_config --build-config $<CONFIG>)
+    set(attach_test_config -C $<CONFIG>)
+  endif()
+  file(GENERATE OUTPUT ${attach_tree}-package/whence-config.cmake CONTENT
+"add_executable(whence::cli IMPORTED)
+set_target_properties(whence::cli PROPERTIES IMPORTED_LOCATION \"$<TARGET_FILE:whence>\")
+include(\"${whence_SOURCE_DIR}/cmake/whence-attach.cmake\")
+")
+  list(APPEND attach_options "-Dwhence_DIR=${attach_tree}-package"
+    "-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}")
+else()
+  cmake_path(GET whence_exe PARENT_PATH whence_bin)
+  cmake_path(GET whence_bin PARENT_PATH whence_prefix)
+  list(APPEND attach_options "-DCMAKE_PREFIX_PATH=${whence_prefix}")
+endif()
+# What is tested: whence_attach() in an application of its own (attach/), with
+#   and without options; in-tree with the built program, standalone with the
+#   installed package.
+# Success criteria: the application configures and builds, and its two
+#   programs find the inventory, the source URL and the content of the
+#   patches in themselves.
+# Why it matters: it is what an application does with whence, from the CMake
+#   package to the generated code.
+add_test(NAME whence-tests.attach
+  COMMAND ${CMAKE_CTEST_COMMAND}
+    --build-and-test ${CMAKE_CURRENT_SOURCE_DIR}/attach ${attach_tree}
+    --build-generator ${CMAKE_GENERATOR}
+    ${attach_build_config}
+    --build-options ${attach_options}
+    --test-command ${CMAKE_CTEST_COMMAND} ${attach_test_config}
+      --output-on-failure --no-tests=error)
+
+# What is tested: --cpp-source with --output, when a port was changed since
+#   the build.
+# Success criteria: exit code 1, the component on stderr, and no file.
+# Why it matters: a file would be newer than its inputs, and the next build
+#   would compile it.
+add_test(NAME whence-tests.cpp-source-changed-port
+  COMMAND ${expect}
+    "-DARGS=${installed};--cpp-source;--ports=${data}/ports;--output=${CMAKE_CURRENT_BINARY_DIR}/changed-port.cpp"
+    -DABSENT_FILE=${CMAKE_CURRENT_BINARY_DIR}/changed-port.cpp
+    -DEXIT_CODE=1 "-DEXPECTED_ERROR=component beta: no port directory" ${expect_script})

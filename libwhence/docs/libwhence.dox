@@ -23,4 +23,5 @@
 
 /// \namespace whence
 /// \brief Everything libwhence declares. whence::read_components() reads
-/// an installation; whence::to_json() and whence::to_spdx() write reports.
+/// an installation; whence::to_json(), whence::to_spdx()
+/// and whence::to_cpp_source() write reports.

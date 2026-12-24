@@ -10,6 +10,7 @@ if(PROJECT_IS_TOP_LEVEL)
 endif()
 option(WHENCE_BUILD_TESTS "Build whence unit and functional tests" ${PROJECT_IS_TOP_LEVEL})
 
+include(CMakePackageConfigHelpers)
 include(GNUInstallDirs)
 
 # In a workspace build the target comes from the sibling package; standalone
@@ -37,7 +38,11 @@ target_sources(whence_objects
 target_compile_features(whence_objects PUBLIC cxx_std_23)
 target_link_libraries(whence_objects PUBLIC whence::whence)
 
+# The builds of applications run this program (cmake/whence-attach.cmake),
+# so it is exported (CMK-22). The export name whence::whence is taken: it is
+# the library's.
 add_executable(whence whence/whence.cpp)
+add_executable(whence::cli ALIAS whence)
 target_link_libraries(whence PRIVATE whence_objects)
 
 # CMake strips the build RPATH on install. A relative install RPATH keeps a
@@ -46,9 +51,30 @@ target_link_libraries(whence PRIVATE whence_objects)
 file(RELATIVE_PATH whence_bin_to_lib
   ${CMAKE_INSTALL_FULL_BINDIR} ${CMAKE_INSTALL_FULL_LIBDIR})
 set_target_properties(whence PROPERTIES
+  EXPORT_NAME   cli
   INSTALL_RPATH $ORIGIN/${whence_bin_to_lib})
 
-install(TARGETS whence)
+# --- Installation and package export -------------------------------------------
+# During 0.x a minor version may change the generated code.
+if(PROJECT_VERSION_MAJOR EQUAL 0)
+  set(whence_compatibility SameMinorVersion)
+else()
+  set(whence_compatibility SameMajorVersion)
+endif()
+install(TARGETS whence EXPORT whence-targets)
+install(EXPORT whence-targets
+  NAMESPACE   whence::
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/whence)
+configure_package_config_file(cmake/whence-config.cmake.in
+  ${PROJECT_BINARY_DIR}/whence-config.cmake
+  INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/whence)
+write_basic_package_version_file(${PROJECT_BINARY_DIR}/whence-config-version.cmake
+  COMPATIBILITY ${whence_compatibility})
+install(FILES
+    ${PROJECT_BINARY_DIR}/whence-config.cmake
+    ${PROJECT_BINARY_DIR}/whence-config-version.cmake
+    cmake/whence-attach.cmake
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/whence)
 
 if(BUILD_TESTING AND WHENCE_BUILD_TESTS)
   add_executable(whence.options.test whence/options.test.cpp)

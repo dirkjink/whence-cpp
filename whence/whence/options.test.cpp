@@ -73,6 +73,14 @@ int main() {
       Report::vulnerabilities) {
     return 9;
   }
+  const Options code = parse({"--cpp-source", "--source-url=https://e/",
+                              "--ports=p", "--output", "a.cpp"});
+  if (code.report != Report::cpp_source || code.output != "a.cpp" ||
+      code.ports.size() != 1 || !rejects({"--cpp-source", "--app-name=x"}) ||
+      !rejects({"--cpp-source", "--component=zlib"}) ||
+      !rejects({"--list", "--source-url=https://e/"})) {
+    return 10;
+  }
   // Asking for help never fails on the rest of the line.
   if (parse({"--help", "--ports=p"}).report != Report::help) {
     return 8;

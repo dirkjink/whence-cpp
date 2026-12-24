@@ -71,8 +71,10 @@ configure_file(libwhence/version.hpp.in ${PROJECT_BINARY_DIR}/libwhence/version.
 # dir and silently install its headers without the <libwhence/...> prefix.
 target_sources(libwhence
   PRIVATE
+    libwhence/cpp.cpp
     libwhence/libwhence.cpp
     libwhence/osv.cpp
+    libwhence/private/cpp_text.cpp
     libwhence/private/files.cpp
     libwhence/private/json.cpp
     libwhence/private/sha256.cpp
@@ -82,6 +84,7 @@ target_sources(libwhence
   PUBLIC FILE_SET HEADERS
     BASE_DIRS ${PROJECT_SOURCE_DIR}
     FILES
+      libwhence/cpp.hpp
       libwhence/libwhence.hpp
       libwhence/osv.hpp
       libwhence/report.hpp
@@ -96,6 +99,7 @@ target_sources(libwhence
   PRIVATE FILE_SET private TYPE HEADERS
     BASE_DIRS ${PROJECT_SOURCE_DIR}
     FILES
+      libwhence/private/cpp_text.hpp
       libwhence/private/files.hpp
       libwhence/private/json.hpp
       libwhence/private/sha256.hpp)
@@ -132,8 +136,10 @@ function(libwhence_add_unit_test source)
 endfunction()
 
 libwhence_add_unit_test(libwhence/libwhence.test.cpp)
+libwhence_add_unit_test(libwhence/cpp.test.cpp)
 libwhence_add_unit_test(libwhence/osv.test.cpp)
 libwhence_add_unit_test(libwhence/report.test.cpp)
+libwhence_add_unit_test(libwhence/private/cpp_text.test.cpp)
 libwhence_add_unit_test(libwhence/private/json.test.cpp)
 libwhence_add_unit_test(libwhence/private/sha256.test.cpp)
 

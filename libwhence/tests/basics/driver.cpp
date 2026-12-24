@@ -33,6 +33,12 @@ int run(const std::filesystem::path& data) {
       return 3;
     }
   }
+  // As in the cache of a git registry, whose directories have other names.
+  whence::Component renamed = alpha;
+  renamed.name = "gamma";
+  if (!whence::read_port_file(renamed, alpha.port_files[0], roots)) {
+    return 7;
+  }
   const auto& beta = components[1];
   if (beta.port_files.size() != 1 ||
       whence::read_port_file(beta, beta.port_files[0], roots)) {

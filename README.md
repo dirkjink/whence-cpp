@@ -34,6 +34,7 @@ zlib           1.4       Zlib     1        https://www.zlib.net/
 | `--json` | the whole inventory as JSON, license texts included |
 | `--sbom` | one SPDX 2.3 document for the application |
 | `--vulnerabilities` | known vulnerabilities of each component, asked from [OSV](https://osv.dev) |
+| `--cpp-source`, `--cpp-header` | the inventory as C++ code, for [`whence_attach()`](#in-an-application) |
 | `--help`, `--version` | the usage, the version |
 
 | Option | Meaning |
@@ -41,9 +42,10 @@ zlib           1.4       Zlib     1        https://www.zlib.net/
 | `--installed <dir>` | the vcpkg installation (default: `vcpkg_installed`) |
 | `--triplet <name>` | the triplet; needed only if several are installed |
 | `--component <name>` | only this component; may be repeated |
-| `--ports <dir>` | with `--patches`: a directory with vcpkg ports, such as `$VCPKG_ROOT/ports` or an overlay; may be repeated |
+| `--output <file>` | write to this file instead of standard output |
+| `--ports <dir>` | with `--patches` or `--cpp-source`: a directory with vcpkg ports, such as `$VCPKG_ROOT/ports` or an overlay; may be repeated |
 | `--app-name`, `--app-version` | with `--sbom`: the application, both required |
-| `--source-url <url>` | with `--sbom`: where recipients find the sources and patches |
+| `--source-url <url>` | with `--sbom` or `--cpp-source`: where recipients find the sources and patches |
 
 The exit code is 0 on success, 1 on failure, 2 for a wrong command line and 3
 if `--vulnerabilities` found any.
@@ -53,6 +55,48 @@ whence --installed build/vcpkg_installed --licenses > THIRD-PARTY-LICENSES.txt
 whence --installed build/vcpkg_installed --sbom --app-name demo --app-version 1.0.0 > demo.spdx.json
 whence --installed build/vcpkg_installed --patches --ports "$VCPKG_ROOT/ports" --component zlib
 ```
+
+## In an application
+
+`whence_attach()` compiles the inventory into a program, for an About window
+that needs neither files nor a network:
+
+```cmake
+find_package(whence 0.1 CONFIG REQUIRED)
+
+add_executable(app main.cpp)
+whence_attach(app
+  SOURCE_URL "https://example.org/app/1.0.0/"
+  EMBED_SOURCES)
+```
+
+```cpp
+#include <whence/attached.hpp>
+
+for (const auto& component : whence::attached::components()) {
+  std::cout << component.name << ' ' << component.version
+            << (component.patched ? " (modified)" : "") << '\n'
+            << component.license_text << '\n';
+}
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `SOURCE_URL <url>` | where recipients find the sources and patches: `whence::attached::source_url()` |
+| `EMBED_SOURCES` | include the content of the recipes and patches: `component.port_files` |
+| `PORTS <dir>...` | further directories with ports, for `EMBED_SOURCES`; overlay ports, the vcpkg checkout and vcpkg's cache of git registries are searched already |
+| `INSTALLED <dir>`, `TRIPLET <name>` | the installation, if not the one of the vcpkg toolchain |
+
+- The program `whence` writes the code during the build, and again when the
+  installed packages change. It has to run on the machine that builds.
+- The generated code needs C++20 and only the standard library. The
+  application does not depend on `whence` or `libwhence` when it runs.
+- Call it once per program, in the directory that creates the target. The
+  target can also be a library of the application that shows the window.
+- An empty `component.license` means that the port declares none: show the
+  license text. It is best shown always.
+- Known vulnerabilities are not included: such a list is outdated soon after
+  the release.
 
 ## Known vulnerabilities
 

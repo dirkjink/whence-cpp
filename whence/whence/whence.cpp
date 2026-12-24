@@ -2,6 +2,7 @@
 #include <whence/output.hpp>
 #include <whence/vulnerabilities.hpp>
 
+#include <libwhence/cpp.hpp>
 #include <libwhence/libwhence.hpp>
 #include <libwhence/report.hpp>
 #include <libwhence/version.hpp>
@@ -14,8 +15,11 @@
 #include <exception>
 #include <filesystem>
 #include <format>
+#include <fstream>
+#include <ios>
 #include <iostream>
 #include <span>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -109,6 +113,10 @@ int print(std::ostream& out, const Options& options) {
     out << "whence " LIBWHENCE_VERSION_STR "\n";
     return EXIT_SUCCESS;
   }
+  if (options.report == Report::cpp_header) {
+    out << whence::to_cpp_header();
+    return EXIT_SUCCESS;
+  }
   const std::vector<whence::Component> components =
       selected_components(options);
   switch (options.report) {
@@ -137,11 +145,30 @@ int print(std::ostream& out, const Options& options) {
       return print_vulnerabilities(out, components, ask_with_curl)
                  ? exit_vulnerable
                  : EXIT_SUCCESS;
+    case Report::cpp_source:
+      out << whence::to_cpp_source(
+          components, {.source_url = options.application.source_url,
+                       .port_roots = options.ports});
+      break;
+    case Report::cpp_header:
     case Report::help:
     case Report::version:
       break;
   }
   return EXIT_SUCCESS;
+}
+// Writes the report to the file --output names. The file is opened only once
+// the report is complete: a build would take a half-written one, newer than
+// its inputs, for the result.
+int print_to_file(const Options& options) {
+  std::ostringstream report;
+  const int exit_code = print(report, options);
+  std::ofstream file(options.output, std::ios::binary);
+  file << report.str() << std::flush;
+  if (!file) {
+    throw std::runtime_error("cannot write " + options.output.string());
+  }
+  return exit_code;
 }
 }  // namespace
 }  // namespace whence_app
@@ -155,8 +182,11 @@ int main(int argc, char** argv) {
     const std::span<char* const> all(argv, static_cast<std::size_t>(argc));
     const std::vector<std::string_view> arguments(
         all.begin() + (all.empty() ? 0 : 1), all.end());
-    exit_code =
-        whence_app::print(std::cout, whence_app::parse_options(arguments));
+    const whence_app::Options options = whence_app::parse_options(arguments);
+    if (!options.output.empty()) {
+      return whence_app::print_to_file(options);
+    }
+    exit_code = whence_app::print(std::cout, options);
     std::cout << std::flush;
   } catch (const whence_app::UsageError& error) {
     std::cerr << "whence: " << error.what() << "\nTry 'whence --help'.\n";
