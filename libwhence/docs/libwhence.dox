@@ -1,0 +1,24 @@
+/// \mainpage libwhence API reference
+///
+/// libwhence greets by name. It is the library package of the whence-cpp
+/// workspace, a template for C++ projects with the P1204R0 layout: a project
+/// built from the template replaces it with its own libraries and keeps the
+/// way they are documented.
+///
+/// Include the headers with the package prefix, as listed on each file's
+/// page: `#include <libwhence/libwhence.hpp>`. In CMake:
+///
+/// \code{.cmake}
+/// find_package(libwhence 0.1 CONFIG REQUIRED)
+/// target_link_libraries(app PRIVATE whence::whence)
+/// \endcode
+///
+/// The layout, the conventions and the test evidence are on the
+/// <a href="../../">documentation site</a>.
+
+/// \namespace whence
+/// \brief Everything libwhence declares. Submodules are nested namespaces
+/// (whence::core).
+
+/// \namespace whence::core
+/// \brief Text building blocks that whence::greet() is made of.
