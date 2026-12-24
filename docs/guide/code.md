@@ -52,11 +52,10 @@ plus defect fixes and is supported by every compiler we use. It gives
 [PRE-5](../spec/presets.md#pre-5)): code that compiles with `-std=c++23`
 compiles with every conforming compiler; with extensions off, the
 compiler gets `-std=c++23`, not `-std=gnu++23` *(tested)*. POSIX APIs in C
-then need their feature macro, set per target. At present the template
-supports only Linux with GCC and Clang
-([toolset](../spec/toolset.md#tool-2)); a
-builtin with a fallback keeps another compiler possible. MSVC would need
-`/W4 /permissive-` in presets of its own.
+then need their feature macro, set per target. A
+builtin with a fallback keeps every compiler of the
+[toolset](../spec/toolset.md#compilers) possible. CI builds with
+`/W4 /permissive-` on Windows, on the command line instead of a preset.
 
 ## Files {#files}
 

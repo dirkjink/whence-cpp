@@ -6,7 +6,7 @@ if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_CURRENT_BINARY_DIR)
   message(FATAL_ERROR "In-source builds are not supported. Remove CMakeCache.txt "
                       "and CMakeFiles/, then configure with -B <dir> or a preset.")
 endif()
-project(whence-tests LANGUAGES NONE)
+project(whence-tests LANGUAGES CXX)
 
 if(PROJECT_IS_TOP_LEVEL)
   include(CTest)
@@ -26,6 +26,7 @@ endif()
 set(expect ${CMAKE_COMMAND} -DPROGRAM=${whence_exe})
 set(expect_script -P ${CMAKE_CURRENT_SOURCE_DIR}/expect-output.cmake)
 set(data ${CMAKE_CURRENT_SOURCE_DIR}/data)
+file(COPY ${data}/installed DESTINATION "${CMAKE_CURRENT_BINARY_DIR}/Jürgen Дом")
 set(installed --installed=${data}/installed)
 
 # What is tested: the program without a report switch lists the components.
@@ -34,6 +35,14 @@ set(installed --installed=${data}/installed)
 # Why it matters: it is the default report and the first thing a user sees.
 add_test(NAME whence-tests.list
   COMMAND ${expect} "-DARGS=${installed}"
+    -DEXPECTED_FILE=${data}/expected/list.txt ${expect_script})
+
+# What is tested: an installation in a directory whose name is not ASCII.
+# Success criteria: stdout is exactly expected/list.txt; exit code 0.
+# Why it matters: on Windows such a path arrives intact only through the
+#   program's manifest, and home directories bear names of people.
+add_test(NAME whence-tests.path-not-ascii
+  COMMAND ${expect} "-DARGS=--installed=${CMAKE_CURRENT_BINARY_DIR}/Jürgen Дом/installed"
     -DEXPECTED_FILE=${data}/expected/list.txt ${expect_script})
 
 # What is tested: --details with every field a component can have.
@@ -115,10 +124,18 @@ add_test(NAME whence-tests.no-installation
   COMMAND ${expect} "-DARGS=--installed=${data}/ports" -DEXIT_CODE=1
     "-DEXPECTED_ERROR=no vcpkg packages" ${expect_script})
 
-# The tests of --vulnerabilities put data/curl/ in front of the PATH: its
-# program curl answers in place of OSV, so that no test uses the network
-# (TEST-6). It also checks the arguments it gets.
-set(fake_curl "PATH=path_list_prepend:${data}/curl")
+# The tests of --vulnerabilities put a program curl of their own in front of
+# the PATH. It answers in place of OSV, so that no test uses the network
+# (TEST-6), and checks the arguments it gets.
+add_executable(whence-tests-curl fake_curl/curl.cpp)
+target_compile_features(whence-tests-curl PRIVATE cxx_std_20)
+set_target_properties(whence-tests-curl PROPERTIES
+  OUTPUT_NAME curl
+  RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/fake_curl/$<CONFIG>)
+if(MSVC)
+  target_compile_definitions(whence-tests-curl PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+set(fake_curl "PATH=path_list_prepend:$<TARGET_FILE_DIR:whence-tests-curl>")
 
 # What is tested: --vulnerabilities with a finding, through the program curl.
 # Success criteria: stdout is exactly expected/vulnerabilities.txt, the
@@ -149,13 +166,13 @@ set(attach_tree ${CMAKE_CURRENT_BINARY_DIR}/attach)
 set(attach_options "-DDATA=${data}")
 set(attach_build_config)
 set(attach_test_config)
+get_property(multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+if(multi_config)
+  string(APPEND attach_tree /$<CONFIG>)
+  set(attach_build_config --build-config $<CONFIG>)
+  set(attach_test_config -C $<CONFIG>)
+endif()
 if(TARGET whence)
-  get_property(multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
-  if(multi_config)
-    string(APPEND attach_tree /$<CONFIG>)
-    set(attach_build_config --build-config $<CONFIG>)
-    set(attach_test_config -C $<CONFIG>)
-  endif()
   file(GENERATE OUTPUT ${attach_tree}-package/whence-config.cmake CONTENT
 "add_executable(whence::cli IMPORTED)
 set_target_properties(whence::cli PROPERTIES IMPORTED_LOCATION \"$<TARGET_FILE:whence>\")

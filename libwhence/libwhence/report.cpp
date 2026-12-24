@@ -9,7 +9,6 @@
 #include <cstddef>
 #include <format>
 #include <iterator>
-#include <ranges>
 #include <span>
 #include <string>
 #include <string_view>
@@ -154,10 +153,10 @@ class Bill {
   }
 
   void add_sources(const Component& component, std::string_view id) {
-    for (const auto [index, source] :
-         std::views::enumerate(component.sources)) {
+    std::size_t index = 0;
+    for (const Source& source : component.sources) {
       const std::string source_id =
-          element_id("Source", std::format("{}-{}", component.name, index));
+          element_id("Source", std::format("{}-{}", component.name, index++));
       JsonValue::Object members =
           package(source_id, source.name, source.location, no_assertion);
       if (!source.sha512.empty()) {

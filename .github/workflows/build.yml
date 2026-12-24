@@ -154,6 +154,53 @@ jobs:
         if: always() && env.VCPKG_ROOT != ''
         uses: ./.github/actions/save-vcpkg
 
+  # macOS and Windows (rule TOOL-2). The flags are written with "-": Git's
+  # bash would take "/W4" for a path.
+  desktop:
+    name: ${{ matrix.system.name }}
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ${{ matrix.system.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        system:
+          - { name: macOS 26, runner: macos-26-intel, flags: -Wall -Wextra -Wpedantic -Wconversion }
+          - { name: Windows 2022, runner: windows-2022, flags: -W4 -permissive- }
+          - { name: Windows 2025, runner: windows-2025, flags: -W4 -permissive- }
+    env:
+      CXXFLAGS: ${{ matrix.system.flags }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build, test and install
+        uses: ./.github/actions/build-desktop
+
+  # macOS on arm64, on purpose not among the needs of "Build": GitHub cancels
+  # the job when no arm64 runner becomes free, which happened for hours, and
+  # a merge must not wait for that. A red cross here needs a look: the
+  # annotation of the job tells a lack of runners from a failure of the code.
+  macos-arm64:
+    name: macOS 15 (arm64, not required)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      CXXFLAGS: -Wall -Wextra -Wpedantic -Wconversion
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build, test and install
+        uses: ./.github/actions/build-desktop
+
   # The other presets (docs/guide/quality.md, "Running the checks
   # locally"), with GCC 13, the compiler of the reference jobs. "multi",
   # "shared" and "asan" are configured with warnings as errors first (rule
@@ -601,6 +648,7 @@ jobs:
       - discover
       - layout
       - linux
+      - desktop
       - presets
       - platforms
       - standalone

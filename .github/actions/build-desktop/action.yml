@@ -1,0 +1,41 @@
+# Copyright (c) 2026 dirkjink
+# Distributed under the terms of the MIT License.
+# SPDX-License-Identifier: MIT
+
+# Builds, tests and installs the workspace on macOS or Windows, for the jobs
+# of the Build workflow (docs/spec/enforcement.md, "macOS and Windows").
+# Without vcpkg and without a preset, as somebody installs whence from the
+# source archive; the presets hold flags of GCC and Clang and are for Linux.
+# CMake picks the generator: Makefiles on macOS, the newest Visual Studio on
+# Windows, which has several configurations. The warning flags come from the
+# environment variable CXXFLAGS. The repository must already be checked out.
+
+name: Build on macOS or Windows
+description: build, test and install without a preset, then test the installation
+
+runs:
+  using: composite
+  steps:
+    - name: Configure
+      shell: bash
+      run: |
+        cmake --version
+        cmake -S . -B build/desktop -DCMAKE_BUILD_TYPE=Release -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+
+    - name: Build
+      shell: bash
+      run: cmake --build build/desktop --config Release --parallel 4
+
+    - name: Test
+      shell: bash
+      run: ctest --test-dir build/desktop -C Release --output-on-failure --no-tests=error
+
+    # What an application gets: the installed program, package and function.
+    - name: Test the installation
+      shell: bash
+      run: |
+        prefix=$PWD/build/desktop-install
+        cmake --install build/desktop --config Release --prefix "$prefix"
+        cmake -S whence/tests -B build/desktop-tests -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PROGRAM_PATH=$prefix/bin"
+        cmake --build build/desktop-tests --config Release
+        ctest --test-dir build/desktop-tests -C Release --output-on-failure --no-tests=error

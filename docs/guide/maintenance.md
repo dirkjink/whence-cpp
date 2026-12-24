@@ -16,10 +16,9 @@ CI runs one version of each tool, the one its workflows name; the other
 versions in the tables were run by hand at the date the specification
 gives.
 
-Linux is the preferred platform ([TOOL-2](../spec/toolset.md#tool-2)) and
-at present the only supported one: the presets use GCC and Clang flags, and
-no job runs on another platform. Other platforms can be added
-([platform guide](platform.md#adding-a-platform)).
+Linux is the preferred platform, and the presets are for Linux ([TOOL-2](../spec/toolset.md#tool-2)): they use
+flags of GCC and Clang. The jobs for macOS and Windows build without them,
+with the compilers of the runner images.
 IDE support comes from the vendors' documentation and is not tested here
 ([IDEs guide](ides.md#versions)).
 

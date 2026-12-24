@@ -48,7 +48,8 @@ platform directory MUST have a unit test of its own
 ([TEST-1](testing.md#test-1)).
 
 - *Enforced by:* [platform switches](enforcement.md#platforms) (every
-  directory built and tested); [review](enforcement.md#review) (a unit
+  directory for Linux built and tested);
+  [macOS and Windows](enforcement.md#desktop) (those for Windows); [review](enforcement.md#review) (a unit
   test for every directory)
 - *Rationale:* [The interface](../guide/platform.md#interface)
 

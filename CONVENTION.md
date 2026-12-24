@@ -191,7 +191,8 @@ each spec file.
 - `main` changes only through pull requests with passing checks
   ([REPO-4](docs/spec/repository.md#repo-4)); actions are pinned by commit
   SHA ([REPO-1](docs/spec/repository.md#repo-1)).
-- Linux is the preferred platform; others remain possible
+- Linux is the preferred platform; macOS and Windows are supported too,
+  without presets
   ([TOOL-2](docs/spec/toolset.md#tool-2)).
 - A release is the workspace at a tag `vX.Y.Z`, the same version as the
   top-level `project()` and `vcpkg.json`; packages keep versions of their

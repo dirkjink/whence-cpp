@@ -22,12 +22,16 @@ column of each table MUST list exactly the versions that were run.
 ### TOOL-2: Linux preferred, other platforms possible {#tool-2}
 
 The workspace MUST support Linux, the preferred platform, tested on Ubuntu
-24.04 LTS. Other platforms, such as macOS and Windows, remain possible:
-workflow jobs and presets MAY target them in addition to Linux. Such a
-platform counts as supported only once it is tested
-([TOOL-1](#tool-1)); at present Linux is the only one.
+24.04 LTS. Other platforms remain possible: workflow jobs and presets MAY
+target them in addition to Linux. Such a platform counts as supported only
+once it is tested ([TOOL-1](#tool-1)); at present these are macOS
+(15 on arm64, 26 on x64) and Windows (Server 2022 and 2025), where the
+workspace MUST build without a preset, pass its tests and install. The
+presets, the scripts in `.github/scripts/` and the quality tools are for
+Linux.
 
-- *Enforced by:* [review](enforcement.md#review)
+- *Enforced by:* [compiler warnings as errors](enforcement.md#compile);
+  [macOS and Windows](enforcement.md#desktop)
 - *Rationale:* [Tool versions](../guide/maintenance.md#tool-versions)
 
 ## Build tools {#build-tools}
@@ -38,7 +42,7 @@ The workspace MUST work with these versions:
 
 | Tool | Supported | Tested | Lower bound shown by |
 | --- | --- | --- | --- |
-| CMake | 3.28 or newer (policies up to 4.4) | 3.28.3, 3.30.0, 4.4.5, 4.5.1 | `cmake_minimum_required(VERSION 3.28...4.4)`; C++ modules without experimental flags |
+| CMake | 3.28 or newer (policies up to 4.4) | 3.28.3, 3.30.0, 3.31.6, 4.4.5, 4.5.0, 4.5.1 | `cmake_minimum_required(VERSION 3.28...4.4)`; C++ modules without experimental flags |
 | CMake for the `tidy` preset | 3.30 or newer | 3.28.3 (fails), 3.29.6 (fails), 3.30.0, 4.4.5, 4.5.1 | Before 3.30, `GenerateExportHeader` writes `#if 0` without `NOLINT`, which clang-tidy reports |
 | CMake presets schema | 6 ([PRE-8](presets.md#pre-8)) | 6 | Workflow presets (`cmake --workflow`) |
 | Ninja | 1.11 or newer | 1.11.1 | C++ module scanning needs Ninja 1.11 |
@@ -73,10 +77,12 @@ The workspace MUST build with these compilers:
 | --- | --- | --- | --- |
 | GCC | 13, 14 | 13.3.0, 14.2.0 | C++ modules need GCC 14; GCC 13 is rejected |
 | Clang | 18, 20 | 18.1.3, 20.1.2 | CMake supports modules from Clang 16; only 18 and 20 are tested. Needs `clang-scan-deps` (Ubuntu: `clang-tools-<N>`): CMake scans C++20 sources for modules (CMP0155) |
-| MSVC | not supported | – | The presets use GCC and Clang flags ([TOOL-2](#tool-2)) |
+| Apple Clang | of Xcode on the runners macOS 15 and 26 | 17.0.0.17000013, 21.0.0.21000101 | Static libraries |
+| MSVC | Visual Studio 2022 and 2026 | 19.44.35230, 19.52.37032 | Static libraries; DLLs are not tested |
 
 - *Enforced by:* [compiler warnings as errors](enforcement.md#compile);
-  [unit and functional tests](enforcement.md#tests)
+  [unit and functional tests](enforcement.md#tests);
+  [macOS and Windows](enforcement.md#desktop)
 - *Rationale:* [Tool versions](../guide/maintenance.md#tool-versions)
 
 ## Code quality tools {#code-quality-tools}
