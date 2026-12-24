@@ -11,7 +11,8 @@ int main() {
   // What is tested: print_vulnerabilities() with a patched component whose
   //   advisories come on two pages, one without findings, one that cannot be
   //   checked, and with a failing and an endless answer.
-  // Success criteria: exactly the expected report; both pages are in it; the
+  // Success criteria: exactly the expected report, a disputed advisory marked
+  //   and one component in the singular; both pages are in it; the
   //   component without git source counts as not checked; a failure throws
   //   and prints nothing; the endless answer ends.
   // Why it matters: "not checked" shown as "nothing known", or a second page
@@ -37,7 +38,8 @@ int main() {
   const std::vector components{alpha, beta, gamma};
   const auto ask = [](const std::string& query) -> std::string {
     if (query.contains("second")) {
-      return R"({"vulns": [{"id": "CVE-2", "aliases": ["GHSA-2"]}]})";
+      return R"({"vulns": [{"id": "CVE-2", "aliases": ["GHSA-2"],
+                           "database_specific": {"isDisputed": true}}]})";
     }
     if (query.contains("e/a.git")) {
       return R"({"vulns": [{"id": "CVE-1", "summary": "Overflow",
@@ -59,7 +61,7 @@ int main() {
           "    Overflow\n"
           "    CVSS:3.1/AV:N\n"
           "    https://osv.dev/vulnerability/CVE-1\n"
-          "  CVE-2, GHSA-2\n"
+          "  CVE-2, GHSA-2 (disputed)\n"
           "    https://osv.dev/vulnerability/CVE-2\n"
           "  note: vcpkg patches this component; a patch may already fix an "
           "advisory\n"
@@ -75,7 +77,8 @@ int main() {
     return 1;
   }
   std::ostringstream none;
-  if (whence_app::print_vulnerabilities(none, std::vector{beta}, ask)) {
+  if (whence_app::print_vulnerabilities(none, std::vector{beta}, ask) ||
+      !none.str().contains("\n1 component: 0 with known")) {
     return 2;
   }
   const auto fails = [&components](const whence_app::AskOsv& answer) {

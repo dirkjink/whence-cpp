@@ -74,7 +74,8 @@ application.
 - **Patches are not considered.** A vulnerability that a patch of the port fixes
   is still reported, with a note; one that a patch introduces is not.
 - **A finding does not mean that the application is affected.** It may never use
-  the faulty function.
+  the faulty function. `(disputed)` marks an entry that is contradicted, for
+  example by the project itself.
 
 ## What to know
 

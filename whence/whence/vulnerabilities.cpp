@@ -56,7 +56,7 @@ void print_advisory(std::ostream& out, const Advisory& advisory) {
   for (const std::string& alias : advisory.aliases) {
     out << ", " << printable(alias);
   }
-  out << '\n';
+  out << (advisory.disputed ? " (disputed)" : "") << '\n';
   if (!advisory.summary.empty()) {
     out << "    " << printable(advisory.summary) << '\n';
   }
@@ -143,9 +143,10 @@ bool print_vulnerabilities(std::ostream& out,
     out << '\n';
   }
   out << std::format(
-      "{} components: {} with known vulnerabilities, {} not or only partly "
+      "{} {}: {} with known vulnerabilities, {} not or only partly "
       "checked\n",
-      components.size(), affected, unchecked);
+      components.size(), components.size() == 1 ? "component" : "components",
+      affected, unchecked);
   return affected > 0;
 }
 }  // namespace whence_app

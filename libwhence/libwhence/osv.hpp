@@ -28,6 +28,9 @@ struct Advisory {
   std::string summary;
   /// \brief Severity as a CVSS vector; may be empty.
   std::string severity;
+  /// \brief Whether OSV marks it as disputed: its supplier or others
+  ///        contradict it.
+  bool disputed = false;
 };
 
 /// \brief One answer of OSV.

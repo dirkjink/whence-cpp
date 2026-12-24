@@ -94,6 +94,12 @@ Advisory to_advisory(const JsonValue& record) {
       advisory.severity = text_at(severity, "score");
     }
   }
+  if (const JsonValue* specific = record.find("database_specific")) {
+    const JsonValue* disputed = specific->find("isDisputed");
+    const bool* flag =
+        disputed != nullptr ? std::get_if<bool>(&disputed->data()) : nullptr;
+    advisory.disputed = flag != nullptr && *flag;
+  }
   return advisory;
 }
 }  // namespace
