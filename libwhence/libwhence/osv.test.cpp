@@ -37,7 +37,8 @@ int main() {
   // Success criteria: the queries are those of OSV's documentation; a source
   //   without git repository or version gives none; id, aliases, severity
   //   and summary are read, the summary from the details if there is none;
-  //   withdrawn advisories are left out; an error report throws.
+  //   disputed advisories are marked, withdrawn ones left out; an error
+  //   report throws.
   // Why it matters: OSV answers a wrong question with "nothing found", and
   //   an error taken for an answer would do the same: both would call a
   //   vulnerable component safe.
@@ -98,6 +99,25 @@ int main() {
           .summary;
   if (cut.size() > 160 || !cut.ends_with("\xC3\xA4...")) {
     return 5;
+  }
+
+  // From OSV's answer for zlib v1.2.12 of 2026-12-24, shortened.
+  const auto zlib = whence::read_osv_answer(R"({"vulns": [
+      {"id": "CVE-2023-45853",
+       "details": "MiniZip in zlib through 1.3 has an integer overflow",
+       "aliases": ["GHSA-mq29-j5xf-cjwr", "PYSEC-2026-501"],
+       "database_specific": {}},
+      {"id": "CVE-2026-22184",
+       "summary": "zlib \u003c= 1.3.1.2 untgz Global Buffer Overflow",
+       "database_specific": {"cna_assigner": "VulnCheck",
+                             "isDisputed": true}},
+      {"id": "X", "database_specific": {"isDisputed": "true"}}]})")
+                        .advisories;
+  if (zlib.size() != 3 || zlib[0].disputed || zlib[0].aliases.size() != 2 ||
+      !zlib[1].disputed ||
+      zlib[1].summary != "zlib <= 1.3.1.2 untgz Global Buffer Overflow" ||
+      zlib[2].disputed) {
+    return 8;
   }
 
   if (!whence::read_osv_answer("{}").advisories.empty() ||
