@@ -1,0 +1,11 @@
+alpha 1.2.0#1
+  CVE-2026-0001, GHSA-aaaa-bbbb-cccc
+    alpha crashes on empty input.
+    CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H
+    https://osv.dev/vulnerability/CVE-2026-0001
+  note: vcpkg patches this component; a patch may already fix an advisory
+
+beta 2.0
+  not checked: vcpkg recorded no source
+
+2 components: 1 with known vulnerabilities, 1 not or only partly checked

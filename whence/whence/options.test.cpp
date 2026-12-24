@@ -69,6 +69,10 @@ int main() {
       !rejects({"--fingerprint", "--component=zlib"})) {
     return 7;
   }
+  if (parse({"--vulnerabilities", "--component=zlib"}).report !=
+      Report::vulnerabilities) {
+    return 9;
+  }
   // Asking for help never fails on the rest of the line.
   if (parse({"--help", "--ports=p"}).report != Report::help) {
     return 8;

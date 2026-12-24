@@ -33,6 +33,7 @@ zlib           1.4       Zlib     1        https://www.zlib.net/
 | `--fingerprint` | one SHA-256 over the whole inventory, with its schema: `whence-v1:<sha256>` |
 | `--json` | the whole inventory as JSON, license texts included |
 | `--sbom` | one SPDX 2.3 document for the application |
+| `--vulnerabilities` | known vulnerabilities of each component, asked from [OSV](https://osv.dev) |
 | `--help`, `--version` | the usage, the version |
 
 | Option | Meaning |
@@ -44,13 +45,36 @@ zlib           1.4       Zlib     1        https://www.zlib.net/
 | `--app-name`, `--app-version` | with `--sbom`: the application, both required |
 | `--source-url <url>` | with `--sbom`: where recipients find the sources and patches |
 
-The exit code is 0 on success, 1 on failure and 2 for a wrong command line.
+The exit code is 0 on success, 1 on failure, 2 for a wrong command line and 3
+if `--vulnerabilities` found any.
 
 ```sh
 whence --installed build/vcpkg_installed --licenses > THIRD-PARTY-LICENSES.txt
 whence --installed build/vcpkg_installed --sbom --app-name demo --app-version 1.0.0 > demo.spdx.json
 whence --installed build/vcpkg_installed --patches --ports "$VCPKG_ROOT/ports" --component zlib
 ```
+
+## Known vulnerabilities
+
+```sh
+whence --installed build/vcpkg_installed --vulnerabilities
+```
+
+asks [OSV](https://osv.dev), a public database that is free of charge and needs
+no account. It is the only report that uses the network, and it runs the
+program `curl` for it. Each request holds the repository and the tag or commit
+of one source: OSV learns which libraries are in use, not by which
+application.
+
+- **"Not checked" is not "safe".** OSV finds C and C++ projects by their git
+  repository. A component whose source is a plain archive is reported as not
+  checked. A component without a git source does not change the exit code.
+- **"No known vulnerabilities" is as good as OSV's data.** OSV answers the same
+  way for a repository or a version it does not know.
+- **Patches are not considered.** A vulnerability that a patch of the port fixes
+  is still reported, with a note; one that a patch introduces is not.
+- **A finding does not mean that the application is affected.** It may never use
+  the faulty function.
 
 ## What to know
 

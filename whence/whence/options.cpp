@@ -24,6 +24,8 @@ constexpr std::array report_switches{
     ReportSwitch{.name = "--fingerprint", .report = Report::fingerprint},
     ReportSwitch{.name = "--json", .report = Report::json},
     ReportSwitch{.name = "--sbom", .report = Report::sbom},
+    ReportSwitch{.name = "--vulnerabilities",
+                 .report = Report::vulnerabilities},
     ReportSwitch{.name = "--help", .report = Report::help},
     ReportSwitch{.name = "-h", .report = Report::help},
     ReportSwitch{.name = "--version", .report = Report::version}};
@@ -146,6 +148,9 @@ Reports (one at a time):
                        of the schema that defines it
   --json               the whole inventory as JSON, license texts included
   --sbom               one SPDX 2.3 document for the application
+  --vulnerabilities    known vulnerabilities, asked from https://osv.dev with
+                       the program curl; sends repository and version of
+                       each source, nothing else
   -h, --help           this text
   --version            the version of whence
 
@@ -161,7 +166,7 @@ Options:
 
 SOURCE_DATE_EPOCH, if set, is the creation time in the SBOM.
 
-Exit codes: 0 success, 1 failure, 2 wrong usage.
+Exit codes: 0 success, 1 failure, 2 wrong usage, 3 vulnerabilities found.
 )";
 }
 }  // namespace whence_app

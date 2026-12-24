@@ -1,0 +1,23 @@
+#!/bin/sh
+# Not a test: whence-tests.vulnerabilities, whence-tests.vulnerabilities-offline
+# Stands in for curl: checks how whence calls it and prints an answer of OSV.
+if [ -n "$FAKE_CURL_FAILS" ]; then
+  echo "curl: (6) Could not resolve host: api.osv.dev" >&2
+  exit 6
+fi
+for argument in "$@"; do
+  url=$argument
+done
+if [ "$url" != "https://api.osv.dev/v1/query" ]; then
+  echo "fake curl: unexpected URL $url" >&2
+  exit 3
+fi
+case "$*" in
+  *'"https://github.com/example/alpha.git"'*'"v1.2.0"'*) ;;
+  *) echo "fake curl: unexpected query: $*" >&2; exit 3 ;;
+esac
+cat <<'EOF'
+{"vulns": [{"id": "CVE-2026-0001", "details": "alpha crashes on empty input.\nDetails follow.",
+  "aliases": ["GHSA-aaaa-bbbb-cccc"],
+  "severity": [{"type": "CVSS_V3", "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"}]}]}
+EOF
