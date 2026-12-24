@@ -154,14 +154,8 @@ jobs:
         if: always() && env.VCPKG_ROOT != ''
         uses: ./.github/actions/save-vcpkg
 
-  # macOS and Windows (rule TOOL-2), each with two versions of the compiler;
-  # macOS 15 on arm64, macOS 26 on x64. The runners macos-26 with arm64 were
-  # often not to be had, and this job is required for a merge.
-  # Without vcpkg and without a preset, as somebody installs whence from the
-  # source archive; the presets hold flags of GCC and Clang and are for
-  # Linux. CMake picks the generator: Makefiles on macOS, the newest Visual
-  # Studio on Windows, which has several configurations. The flags are
-  # written with "-": Git's bash would take "/W4" for a path.
+  # macOS and Windows (rule TOOL-2). The flags are written with "-": Git's
+  # bash would take "/W4" for a path.
   desktop:
     name: ${{ matrix.system.name }}
     needs: changes
@@ -172,7 +166,6 @@ jobs:
       fail-fast: false
       matrix:
         system:
-          - { name: macOS 15, runner: macos-15, flags: -Wall -Wextra -Wpedantic -Wconversion }
           - { name: macOS 26, runner: macos-26-intel, flags: -Wall -Wextra -Wpedantic -Wconversion }
           - { name: Windows 2022, runner: windows-2022, flags: -W4 -permissive- }
           - { name: Windows 2025, runner: windows-2025, flags: -W4 -permissive- }
@@ -184,25 +177,29 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Configure
-        run: |
-          cmake --version
-          cmake -S . -B build/desktop -DCMAKE_BUILD_TYPE=Release -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+      - name: Build, test and install
+        uses: ./.github/actions/build-desktop
 
-      - name: Build
-        run: cmake --build build/desktop --config Release --parallel 4
+  # macOS on arm64, on purpose not among the needs of "Build": GitHub cancels
+  # the job when no arm64 runner becomes free, which happened for hours, and
+  # a merge must not wait for that. A red cross here needs a look: the
+  # annotation of the job tells a lack of runners from a failure of the code.
+  macos-arm64:
+    name: macOS 15 (arm64, not required)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      CXXFLAGS: -Wall -Wextra -Wpedantic -Wconversion
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Test
-        run: ctest --test-dir build/desktop -C Release --output-on-failure --no-tests=error
-
-      # What an application gets: the installed program, package and function.
-      - name: Test the installation
-        run: |
-          prefix=$PWD/build/desktop-install
-          cmake --install build/desktop --config Release --prefix "$prefix"
-          cmake -S whence/tests -B build/desktop-tests -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PROGRAM_PATH=$prefix/bin"
-          cmake --build build/desktop-tests --config Release
-          ctest --test-dir build/desktop-tests -C Release --output-on-failure --no-tests=error
+      - name: Build, test and install
+        uses: ./.github/actions/build-desktop
 
   # The other presets (docs/guide/quality.md, "Running the checks
   # locally"), with GCC 13, the compiler of the reference jobs. "multi",

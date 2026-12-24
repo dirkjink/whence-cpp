@@ -14,7 +14,7 @@ The required status checks for `main` are the job "Build" of the Build
 workflow and the jobs "Build site" and "Build site (MkDocs)" of the Docs
 workflow, which runs on every pull request
 ([branch protection](#branch-protection)). "Build" passes only if every
-job of its workflow passes, except the dependency scan. For a pull request
+job of its workflow passes, except the dependency scan and macOS on arm64. For a pull request
 that changes only documentation, the jobs that build, test or scan the code
 are skipped and count as passed; the layout check, the formatting,
 spelling, gitlink and rationale checks and the documentation check still
@@ -39,7 +39,9 @@ run.
 - *What:* the workspace configures without a preset, compiles without a
   warning, passes every test and installs; the program's tests then pass
   against the installation.
-- *Runs:* jobs "macOS 15", "macOS 26", "Windows 2022" and "Windows 2025".
+- *Runs:* jobs "macOS 26" (x64), "Windows 2022" and "Windows 2025"; job
+  "macOS 15 (arm64, not required)", which "Build" does not wait for, because
+  GitHub often has no runner for it.
 - *Enforces:* PLAT-3, TOOL-5, TOOL-2.
 
 ### Unit and functional tests {#tests}
