@@ -1,5 +1,6 @@
 #include <whence/options.hpp>
 #include <whence/output.hpp>
+#include <whence/vulnerabilities.hpp>
 
 #include <libwhence/libwhence.hpp>
 #include <libwhence/report.hpp>
@@ -24,6 +25,7 @@
 namespace whence_app {
 namespace {
 constexpr int exit_usage = 2;
+constexpr int exit_vulnerable = 3;
 
 std::string joined(std::span<const std::string> names) {
   std::string text;
@@ -97,14 +99,15 @@ std::chrono::sys_seconds creation_time() {
   return std::chrono::sys_seconds(std::chrono::seconds(seconds));
 }
 
-void print(std::ostream& out, const Options& options) {
+// Prints the report and returns the exit code.
+int print(std::ostream& out, const Options& options) {
   if (options.report == Report::help) {
     out << help_text();
-    return;
+    return EXIT_SUCCESS;
   }
   if (options.report == Report::version) {
     out << "whence " LIBWHENCE_VERSION_STR "\n";
-    return;
+    return EXIT_SUCCESS;
   }
   const std::vector<whence::Component> components =
       selected_components(options);
@@ -130,10 +133,15 @@ void print(std::ostream& out, const Options& options) {
     case Report::sbom:
       out << whence::to_spdx(options.application, components, creation_time());
       break;
+    case Report::vulnerabilities:
+      return print_vulnerabilities(out, components, ask_with_curl)
+                 ? exit_vulnerable
+                 : EXIT_SUCCESS;
     case Report::help:
     case Report::version:
       break;
   }
+  return EXIT_SUCCESS;
 }
 }  // namespace
 }  // namespace whence_app
@@ -142,11 +150,13 @@ void print(std::ostream& out, const Options& options) {
 // exception or an output that cannot be written (a full disk, a closed
 // pipe) ends with a message on stderr, never with 0.
 int main(int argc, char** argv) {
+  int exit_code = EXIT_SUCCESS;
   try {
     const std::span<char* const> all(argv, static_cast<std::size_t>(argc));
     const std::vector<std::string_view> arguments(
         all.begin() + (all.empty() ? 0 : 1), all.end());
-    whence_app::print(std::cout, whence_app::parse_options(arguments));
+    exit_code =
+        whence_app::print(std::cout, whence_app::parse_options(arguments));
     std::cout << std::flush;
   } catch (const whence_app::UsageError& error) {
     std::cerr << "whence: " << error.what() << "\nTry 'whence --help'.\n";
@@ -159,5 +169,5 @@ int main(int argc, char** argv) {
     std::cerr << "whence: cannot write the output\n";
     return EXIT_FAILURE;
   }
-  return EXIT_SUCCESS;
+  return exit_code;
 }

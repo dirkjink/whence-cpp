@@ -72,6 +72,7 @@ configure_file(libwhence/version.hpp.in ${PROJECT_BINARY_DIR}/libwhence/version.
 target_sources(libwhence
   PRIVATE
     libwhence/libwhence.cpp
+    libwhence/osv.cpp
     libwhence/private/files.cpp
     libwhence/private/json.cpp
     libwhence/private/sha256.cpp
@@ -82,6 +83,7 @@ target_sources(libwhence
     BASE_DIRS ${PROJECT_SOURCE_DIR}
     FILES
       libwhence/libwhence.hpp
+      libwhence/osv.hpp
       libwhence/report.hpp
   # Generated headers need their own file set: base dirs of one file set must
   # not nest, and the binary dir usually sits below the source dir.
@@ -130,6 +132,7 @@ function(libwhence_add_unit_test source)
 endfunction()
 
 libwhence_add_unit_test(libwhence/libwhence.test.cpp)
+libwhence_add_unit_test(libwhence/osv.test.cpp)
 libwhence_add_unit_test(libwhence/report.test.cpp)
 libwhence_add_unit_test(libwhence/private/json.test.cpp)
 libwhence_add_unit_test(libwhence/private/sha256.test.cpp)
@@ -161,6 +164,7 @@ function(libwhence_add_fuzz_target source)
 endfunction()
 
 libwhence_add_fuzz_target(libwhence/libwhence.fuzz.cpp)
+libwhence_add_fuzz_target(libwhence/osv.fuzz.cpp)
 libwhence_add_fuzz_target(libwhence/private/json.fuzz.cpp)
 
 # --- API reference ----------------------------------------------------------------

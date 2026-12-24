@@ -20,6 +20,7 @@ enum class Report : std::uint8_t {
   fingerprint,
   json,
   sbom,
+  vulnerabilities,
   help,
   version
 };

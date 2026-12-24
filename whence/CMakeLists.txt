@@ -25,11 +25,15 @@ target_sources(whence_objects
   PRIVATE
     whence/options.cpp
     whence/output.cpp
+    whence/process.cpp
+    whence/vulnerabilities.cpp
   PUBLIC FILE_SET HEADERS
     BASE_DIRS ${PROJECT_SOURCE_DIR}
     FILES
       whence/options.hpp
-      whence/output.hpp)
+      whence/output.hpp
+      whence/process.hpp
+      whence/vulnerabilities.hpp)
 target_compile_features(whence_objects PUBLIC cxx_std_23)
 target_link_libraries(whence_objects PUBLIC whence::whence)
 
@@ -53,6 +57,12 @@ if(BUILD_TESTING AND WHENCE_BUILD_TESTS)
   add_executable(whence.output.test whence/output.test.cpp)
   target_link_libraries(whence.output.test PRIVATE whence_objects)
   add_test(NAME whence.output.test COMMAND whence.output.test)
+  add_executable(whence.process.test whence/process.test.cpp)
+  target_link_libraries(whence.process.test PRIVATE whence_objects)
+  add_test(NAME whence.process.test COMMAND whence.process.test)
+  add_executable(whence.vulnerabilities.test whence/vulnerabilities.test.cpp)
+  target_link_libraries(whence.vulnerabilities.test PRIVATE whence_objects)
+  add_test(NAME whence.vulnerabilities.test COMMAND whence.vulnerabilities.test)
 
   add_subdirectory(tests)
 endif()

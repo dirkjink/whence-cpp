@@ -114,3 +114,29 @@ add_test(NAME whence-tests.usage-error
 add_test(NAME whence-tests.no-installation
   COMMAND ${expect} "-DARGS=--installed=${data}/ports" -DEXIT_CODE=1
     "-DEXPECTED_ERROR=no vcpkg packages" ${expect_script})
+
+# The tests of --vulnerabilities put data/curl/ in front of the PATH: its
+# program curl answers in place of OSV, so that no test uses the network
+# (TEST-6). It also checks the arguments it gets.
+set(fake_curl "PATH=path_list_prepend:${data}/curl")
+
+# What is tested: --vulnerabilities with a finding, through the program curl.
+# Success criteria: stdout is exactly expected/vulnerabilities.txt, the
+#   component without source included as not checked; exit code 3.
+# Why it matters: a build stops on the exit code, a person reads the report.
+add_test(NAME whence-tests.vulnerabilities
+  COMMAND ${expect} "-DARGS=${installed};--vulnerabilities" -DEXIT_CODE=3
+    -DEXPECTED_FILE=${data}/expected/vulnerabilities.txt ${expect_script})
+set_tests_properties(whence-tests.vulnerabilities PROPERTIES
+  ENVIRONMENT_MODIFICATION "${fake_curl}")
+
+# What is tested: --vulnerabilities when curl gets no answer.
+# Success criteria: exit code 1, the reason on stderr, no report on stdout.
+# Why it matters: without a network, "nothing found" would be a false
+#   all-clear.
+add_test(NAME whence-tests.vulnerabilities-offline
+  COMMAND ${expect} "-DARGS=${installed};--vulnerabilities" -DEXIT_CODE=1
+    "-DEXPECTED_ERROR=no answer from OSV" ${expect_script})
+set_tests_properties(whence-tests.vulnerabilities-offline PROPERTIES
+  ENVIRONMENT FAKE_CURL_FAILS=1
+  ENVIRONMENT_MODIFICATION "${fake_curl}")
