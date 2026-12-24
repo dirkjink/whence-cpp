@@ -1,10 +1,14 @@
 # whence-cpp
 
-A CMake workspace of independent packages, each following the P1204R0 layout
-(Canonical Project Structure): a library (`libwhence`) and a program (`whence`)
-that build, test and install on their own or together. It is set up as a
-template for C++ projects: CI, documentation, security checks and
-conventions included.
+whence lists the third-party components that vcpkg installed for a C++
+application: versions, licenses, origins, patches and the SBOM. It is a
+library (`libwhence`) and a console program (`whence`) in plain C++23. How to use
+the program: [README](https://github.com/dirkjink/whence-cpp#readme).
+
+The workspace follows the template
+[cmake-canonical](https://github.com/dirkjink/cmake-canonical): independent
+packages in the P1204R0 layout (Canonical Project Structure) that build, test
+and install on their own or together.
 
 The documentation has two kinds of page
 ([decision record 0002](decisions/0002-docs-structure.md)):

@@ -1,0 +1,5 @@
+--- a/alpha.c
++++ b/alpha.c
+@@ -1 +1 @@
+-int alpha(void) { return *(int*)0; }
++int alpha(void) { return 0; }

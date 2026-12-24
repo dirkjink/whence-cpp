@@ -1,21 +1,156 @@
-#include <whence/utility.hpp>
+#include <whence/options.hpp>
+#include <whence/output.hpp>
 
 #include <libwhence/libwhence.hpp>
+#include <libwhence/report.hpp>
+#include <libwhence/version.hpp>
 
+#include <algorithm>
+#include <charconv>
+#include <chrono>
 #include <cstddef>
 #include <cstdlib>
 #include <exception>
+#include <filesystem>
+#include <format>
 #include <iostream>
 #include <span>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <system_error>
+#include <vector>
+
+namespace whence_app {
+namespace {
+constexpr int exit_usage = 2;
+
+std::string joined(std::span<const std::string> names) {
+  std::string text;
+  for (const std::string& name : names) {
+    text += text.empty() ? "" : ", ";
+    text += name;
+  }
+  return text;
+}
+
+std::filesystem::path triplet_directory(const Options& options) {
+  const std::vector<std::string> triplets =
+      whence::find_triplets(options.installed);
+  if (options.triplet.empty()) {
+    if (triplets.empty()) {
+      throw std::runtime_error("no vcpkg packages in " +
+                               options.installed.string());
+    }
+    if (triplets.size() > 1) {
+      throw std::runtime_error(std::format(
+          "several triplets installed, choose one with --triplet: {}",
+          joined(triplets)));
+    }
+    return options.installed / triplets.front();
+  }
+  if (!std::ranges::contains(triplets, options.triplet)) {
+    throw std::runtime_error(std::format("triplet {} is not installed in {}",
+                                         options.triplet,
+                                         options.installed.string()));
+  }
+  return options.installed / options.triplet;
+}
+
+std::vector<whence::Component> selected_components(const Options& options) {
+  std::vector<whence::Component> components =
+      whence::read_components(triplet_directory(options));
+  if (options.components.empty()) {
+    return components;
+  }
+  for (const std::string& name : options.components) {
+    if (!std::ranges::contains(components, name, &whence::Component::name)) {
+      throw std::runtime_error("no component " + name);
+    }
+  }
+  std::erase_if(components, [&](const whence::Component& component) {
+    return !std::ranges::contains(options.components, component.name);
+  });
+  return components;
+}
+
+// SOURCE_DATE_EPOCH makes the SBOM reproducible
+// (https://reproducible-builds.org/specs/source-date-epoch/).
+std::chrono::sys_seconds creation_time() {
+  // Nothing changes the environment while this single thread runs.
+  // NOLINTNEXTLINE(concurrency-mt-unsafe)
+  const char* const variable = std::getenv("SOURCE_DATE_EPOCH");
+  if (variable == nullptr) {
+    return std::chrono::time_point_cast<std::chrono::seconds>(
+        std::chrono::system_clock::now());
+  }
+  // SPDX writes the year with four digits: up to 9999-12-31T23:59:59Z.
+  constexpr long long last_second = 253'402'300'799;
+  const std::string_view text = variable;
+  long long seconds = 0;
+  const auto [end, error] =
+      std::from_chars(text.data(), text.data() + text.size(), seconds);
+  if (error != std::errc() || end != text.data() + text.size() || seconds < 0 ||
+      seconds > last_second) {
+    throw std::runtime_error("SOURCE_DATE_EPOCH is not a time in seconds");
+  }
+  return std::chrono::sys_seconds(std::chrono::seconds(seconds));
+}
+
+void print(std::ostream& out, const Options& options) {
+  if (options.report == Report::help) {
+    out << help_text();
+    return;
+  }
+  if (options.report == Report::version) {
+    out << "whence " LIBWHENCE_VERSION_STR "\n";
+    return;
+  }
+  const std::vector<whence::Component> components =
+      selected_components(options);
+  switch (options.report) {
+    case Report::list:
+      print_list(out, components);
+      break;
+    case Report::details:
+      print_details(out, components);
+      break;
+    case Report::licenses:
+      print_licenses(out, components);
+      break;
+    case Report::patches:
+      print_patches(out, components, options.ports);
+      break;
+    case Report::fingerprint:
+      out << whence::fingerprint(components) << '\n';
+      break;
+    case Report::json:
+      out << whence::to_json(components);
+      break;
+    case Report::sbom:
+      out << whence::to_spdx(options.application, components, creation_time());
+      break;
+    case Report::help:
+    case Report::version:
+      break;
+  }
+}
+}  // namespace
+}  // namespace whence_app
 
 // The exit code tells the caller whether the output is complete: an
 // exception or an output that cannot be written (a full disk, a closed
-// pipe) ends with EXIT_FAILURE and a message on stderr, never with 0.
+// pipe) ends with a message on stderr, never with 0.
 int main(int argc, char** argv) {
   try {
-    const std::span<char* const> args(argv, static_cast<std::size_t>(argc));
-    std::cout << whence::greet(whence_app::pick_name(args)) << '\n'
-              << std::flush;
+    const std::span<char* const> all(argv, static_cast<std::size_t>(argc));
+    const std::vector<std::string_view> arguments(
+        all.begin() + (all.empty() ? 0 : 1), all.end());
+    whence_app::print(std::cout, whence_app::parse_options(arguments));
+    std::cout << std::flush;
+  } catch (const whence_app::UsageError& error) {
+    std::cerr << "whence: " << error.what() << "\nTry 'whence --help'.\n";
+    return whence_app::exit_usage;
   } catch (const std::exception& error) {
     std::cerr << "whence: " << error.what() << '\n';
     return EXIT_FAILURE;

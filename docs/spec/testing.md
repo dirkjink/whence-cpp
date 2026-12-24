@@ -86,12 +86,12 @@ comment line `// Not a test: <the test>` naming that test.
 
 ```cpp
 int main() {
-  // What is tested: whence::greet() builds the greeting around the name.
-  // Success criteria: greet("World") returns exactly "Hello, <World>!".
-  // Why it matters: the greeting is the library's contract.
+  // What is tested: whence::is_patch() tells a patch from the recipe.
+  // Success criteria: it is true for "fix.patch".
+  // Why it matters: a patch taken for the recipe would not be reported.
   //
   // When / Then
-  return whence::greet("World") == "Hello, <World>!" ? 0 : 1;
+  return whence::is_patch({.name = "fix.patch"}) ? 0 : 1;
 }
 ```
 

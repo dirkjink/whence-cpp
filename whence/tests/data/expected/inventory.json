@@ -1,0 +1,56 @@
+{
+  "fingerprint": "b5893902e4681426788235c9416e3bb5d4cf72b4e3899bd48327f542bad5b733",
+  "components": [
+    {
+      "name": "alpha",
+      "version": "1.2.0#1",
+      "license": "MIT",
+      "homepage": "https://example.org/alpha",
+      "description": "First letter",
+      "packageUrl": "pkg:vcpkg/alpha@1.2.0?triplet=x64-linux",
+      "recipeLocation": "git+https://github.com/Microsoft/vcpkg#ports/alpha",
+      "packageAbi": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "portFiles": [
+        {
+          "name": "fix-crash.patch",
+          "sha256": "78d08cabb68291b2ea8cc9355309d0966c24a12aff30cdc97ca1b68b079d1bf5",
+          "patch": true
+        },
+        {
+          "name": "portfile.cmake",
+          "sha256": "05f6a0d50b9a8dad0bba215b548b1dff1f6ff9881407a5cdc7694cedbdd8b7fd",
+          "patch": false
+        }
+      ],
+      "sources": [
+        {
+          "name": "example/alpha",
+          "location": "git+https://github.com/example/alpha@v1.2.0",
+          "sha512": "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+        }
+      ],
+      "licenseSha256": "990f8d5b4b953874f511319faf1c09f7b2466f4f66fc12924edef5f81567f20a",
+      "licenseText": "Copyright (c) Alpha authors\n\nPermission is hereby granted.\n"
+    },
+    {
+      "name": "beta",
+      "version": "2.0",
+      "license": null,
+      "homepage": "",
+      "description": "Second letter",
+      "packageUrl": "pkg:vcpkg/beta@2.0?triplet=x64-linux",
+      "recipeLocation": "NOASSERTION",
+      "packageAbi": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "portFiles": [
+        {
+          "name": "portfile.cmake",
+          "sha256": "f2c82decdd7181cf98945929a62598db7e6b477e11f6e0eb0ae97020eff151ad",
+          "patch": false
+        }
+      ],
+      "sources": [],
+      "licenseSha256": "0c18b061b4db3ca52f71615429c9ec22daf7b31ed7318fceb71b1182e2ca09f1",
+      "licenseText": "Beta terms\n"
+    }
+  ]
+}

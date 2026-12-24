@@ -1,0 +1,86 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "alpha:x64-linux@1.2.0#1 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "packages": [
+    {
+      "name": "alpha",
+      "SPDXID": "SPDXRef-port",
+      "versionInfo": "1.2.0#1",
+      "downloadLocation": "git+https://github.com/Microsoft/vcpkg#ports/alpha",
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "description": "First letter",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:vcpkg/alpha@1.2.0?triplet=x64-linux"
+        }
+      ],
+      "homepage": "https://example.org/alpha"
+    },
+    {
+      "name": "alpha:x64-linux",
+      "SPDXID": "SPDXRef-binary",
+      "versionInfo": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "downloadLocation": "NONE",
+      "licenseConcluded": "MIT"
+    },
+    {
+      "SPDXID": "SPDXRef-resource-0",
+      "name": "example/alpha",
+      "downloadLocation": "git+https://github.com/example/alpha@v1.2.0",
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "fileName": "./vcpkg.json",
+      "SPDXID": "SPDXRef-port-file-0",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        }
+      ]
+    },
+    {
+      "fileName": "./portfile.cmake",
+      "SPDXID": "SPDXRef-port-file-1",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "05f6a0d50b9a8dad0bba215b548b1dff1f6ff9881407a5cdc7694cedbdd8b7fd"
+        }
+      ]
+    },
+    {
+      "fileName": "./fix-crash.patch",
+      "SPDXID": "SPDXRef-port-file-2",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "78d08cabb68291b2ea8cc9355309d0966c24a12aff30cdc97ca1b68b079d1bf5"
+        }
+      ]
+    },
+    {
+      "fileName": "./lib/libx.a",
+      "SPDXID": "SPDXRef-binary-file-0",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+        }
+      ]
+    }
+  ]
+}

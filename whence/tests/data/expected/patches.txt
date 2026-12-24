@@ -1,0 +1,17 @@
+alpha 1.2.0#1
+  78d08cabb68291b2ea8cc9355309d0966c24a12aff30cdc97ca1b68b079d1bf5  fix-crash.patch
+  05f6a0d50b9a8dad0bba215b548b1dff1f6ff9881407a5cdc7694cedbdd8b7fd  portfile.cmake
+
+--- alpha/fix-crash.patch ---
+--- a/alpha.c
++++ b/alpha.c
+@@ -1 +1 @@
+-int alpha(void) { return *(int*)0; }
++int alpha(void) { return 0; }
+
+--- alpha/portfile.cmake ---
+vcpkg_from_github(
+    REPO example/alpha
+    PATCHES
+        fix-crash.patch
+)

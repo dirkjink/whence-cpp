@@ -23,11 +23,14 @@ endif()
 add_library(whence_objects OBJECT)
 target_sources(whence_objects
   PRIVATE
-    whence/utility.cpp
+    whence/options.cpp
+    whence/output.cpp
   PUBLIC FILE_SET HEADERS
     BASE_DIRS ${PROJECT_SOURCE_DIR}
-    FILES whence/utility.hpp)
-target_compile_features(whence_objects PUBLIC cxx_std_20)
+    FILES
+      whence/options.hpp
+      whence/output.hpp)
+target_compile_features(whence_objects PUBLIC cxx_std_23)
 target_link_libraries(whence_objects PUBLIC whence::whence)
 
 add_executable(whence whence/whence.cpp)
@@ -44,9 +47,12 @@ set_target_properties(whence PROPERTIES
 install(TARGETS whence)
 
 if(BUILD_TESTING AND WHENCE_BUILD_TESTS)
-  add_executable(whence.utility.test whence/utility.test.cpp)
-  target_link_libraries(whence.utility.test PRIVATE whence_objects)
-  add_test(NAME whence.utility.test COMMAND whence.utility.test)
+  add_executable(whence.options.test whence/options.test.cpp)
+  target_link_libraries(whence.options.test PRIVATE whence_objects)
+  add_test(NAME whence.options.test COMMAND whence.options.test)
+  add_executable(whence.output.test whence/output.test.cpp)
+  target_link_libraries(whence.output.test PRIVATE whence_objects)
+  add_test(NAME whence.output.test COMMAND whence.output.test)
 
   add_subdirectory(tests)
 endif()

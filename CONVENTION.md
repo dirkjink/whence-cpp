@@ -91,12 +91,12 @@ each spec file.
 
 ## Code
 
-- C++20 and C17, without compiler extensions
-  ([CODE-1](docs/spec/code.md#code-1), [CODE-2](docs/spec/code.md#code-2)).
+- C++23 and C17, without compiler extensions
+  ([CODE-39](docs/spec/code.md#code-39), [CODE-2](docs/spec/code.md#code-2)).
 - Files: `.cpp`, `.hpp`, `.test.cpp`, `.cppm`, `.c`, `.h`, named
   `lower_case`; headers use `#pragma once` and compile on their own
   ([CODE-3](docs/spec/code.md#code-3) to [CODE-6](docs/spec/code.md#code-6)).
-- Includes always as `<libwhence/core/text.hpp>`, never with `""`, in five
+- Includes always as `<libwhence/report.hpp>`, never with `""`, in five
   groups: own header, same package, other packages, standard library,
   system ([CODE-9](docs/spec/code.md#code-9),
   [CODE-10](docs/spec/code.md#code-10)).

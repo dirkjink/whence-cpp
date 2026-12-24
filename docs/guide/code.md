@@ -1,7 +1,7 @@
 # The code conventions explained
 
 Why the C and C++ code of this workspace looks the way it does. The rules
-are in the specification: [code](../spec/code.md) (CODE-1 to CODE-38) and,
+are in the specification: [code](../spec/code.md) (CODE-2 to CODE-39) and,
 for warnings, static analysis and spelling, [quality](../spec/quality.md);
 how the checks work is in the [quality guide](quality.md). Code that
 depends on the build target, and the platform configuration header, are
@@ -35,21 +35,23 @@ of [toolset](../spec/toolset.md).
 
 ## Language standards {#standards}
 
-**Why C++20** ([CODE-1](../spec/code.md#code-1)): in 2025, 43 % of C++
-developers regularly used C++17, 34 % C++20 and 21 % C++23. C++20 is the
-newest standard in broad use and brings concepts, ranges, `std::span` and
-modules. C++23 features (for example `std::expected`) can be used once
-every supported compiler ([toolset](../spec/toolset.md#compilers))
-implements them.
+**Why C++23** ([CODE-39](../spec/code.md#code-39)): this project is written
+in plain C++23, with the standard library and nothing else, so that a tool
+that lists dependencies adds none. What every supported compiler
+([toolset](../spec/toolset.md#compilers)) implements can be used, such as
+`std::views::enumerate` and `std::string::contains`. Two parts of C++23 are
+not there yet *(tested)*: GCC 13 has no `<print>`, and Clang 18 does not
+offer the `std::expected` of GCC 13's library. The template that this
+project started from uses C++20.
 
 **Why C17:** C99 (42 %) and C11 (36 %) dominate C practice; C17 is C11
 plus defect fixes and is supported by every compiler we use. It gives
 `_Static_assert`, `_Alignas` and `<stdatomic.h>` over C99.
 
 **Why no GNU extensions** ([CODE-2](../spec/code.md#code-2),
-[PRE-5](../spec/presets.md#pre-5)): code that compiles with `-std=c++20`
+[PRE-5](../spec/presets.md#pre-5)): code that compiles with `-std=c++23`
 compiles with every conforming compiler; with extensions off, the
-compiler gets `-std=c++20`, not `-std=gnu++20` *(tested)*. POSIX APIs in C
+compiler gets `-std=c++23`, not `-std=gnu++23` *(tested)*. POSIX APIs in C
 then need their feature macro, set per target. The template supports
 Linux with GCC and Clang only ([toolset](../spec/toolset.md#tool-2)); a
 builtin with a fallback keeps another compiler possible. MSVC would need
