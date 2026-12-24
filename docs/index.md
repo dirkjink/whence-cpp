@@ -20,6 +20,7 @@ The documentation has two kinds of page
 
 | Other pages | Contents |
 | --- | --- |
+| [In an application](https://github.com/dirkjink/whence-cpp#in-an-application) | `whence_attach()`: the inventory in an About window |
 | [Fingerprint](fingerprint.md) | how the fingerprint of an inventory is calculated, and what its schema means |
 | [Conventions](project/CONVENTION.md) | the most important conventions on one page, each with its rule IDs |
 | [Security policy](project/SECURITY.md) | how to report a vulnerability; security measures in place |

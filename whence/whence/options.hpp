@@ -21,6 +21,8 @@ enum class Report : std::uint8_t {
   json,
   sbom,
   vulnerabilities,
+  cpp_header,
+  cpp_source,
   help,
   version
 };
@@ -34,6 +36,8 @@ struct Options {
   std::vector<std::string> components;
   std::vector<std::filesystem::path> ports;
   whence::Application application;
+  // Empty: standard output.
+  std::filesystem::path output;
 };
 
 // A command line the program does not accept.

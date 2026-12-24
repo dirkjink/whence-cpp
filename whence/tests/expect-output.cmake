@@ -5,17 +5,21 @@
 #
 #   cmake -DPROGRAM=<path> "-DARGS=<arg>;..." [-DEXIT_CODE=<n>]
 #         [-DEXPECTED_FILE=<file>] [-DEXPECTED_ERROR=<text>]
-#         -P expect-output.cmake
+#         [-DABSENT_FILE=<file>] -P expect-output.cmake
 #
 # Passes if the program exits with <n> (default 0), prints exactly the
 # content of <file> on stdout (nothing without a file) and, on stderr, a
-# text that contains <text> (nothing without a text).
+# text that contains <text> (nothing without a text). The program must not
+# create the file given as ABSENT_FILE.
 if(NOT DEFINED EXIT_CODE)
   set(EXIT_CODE 0)
 endif()
 set(expected "")
 if(DEFINED EXPECTED_FILE)
   file(READ "${EXPECTED_FILE}" expected)
+endif()
+if(DEFINED ABSENT_FILE)
+  file(REMOVE "${ABSENT_FILE}")
 endif()
 execute_process(
   COMMAND "${PROGRAM}" ${ARGS}
@@ -38,4 +42,7 @@ if(DEFINED EXPECTED_ERROR)
   endif()
 elseif(NOT error STREQUAL "")
   message(FATAL_ERROR "${PROGRAM} reported '${error}', expected nothing on stderr")
+endif()
+if(DEFINED ABSENT_FILE AND EXISTS "${ABSENT_FILE}")
+  message(FATAL_ERROR "${PROGRAM} wrote ${ABSENT_FILE}")
 endif()

@@ -101,8 +101,9 @@ read_component(std::string_view spdx_document, std::string license_text);
 /// \param component The component the file belongs to.
 /// \param file One of its #Component::port_files.
 /// \param roots Directories searched in order: a ports root (`<root>/<port>/`),
-///        a single port, or vcpkg's versioned checkouts
-///        (`<root>/<port>/<git tree>/`).
+///        a single port, vcpkg's versioned checkouts
+///        (`<root>/<port>/<git tree>/`), or its cache of a git registry
+///        (`<root>/<git tree>/`).
 /// \return The content whose SHA-256 is the recorded one; absent if no root
 ///         holds it. A file that was changed since the build is not returned.
 [[nodiscard]] LIBWHENCE_EXPORT std::optional<std::string> read_port_file(

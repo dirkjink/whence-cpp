@@ -241,9 +241,13 @@ std::optional<std::string> read_port_file(
     std::span<const std::filesystem::path> roots) {
   for (const std::filesystem::path& root : roots) {
     const std::filesystem::path port = root / component.name;
+    // The narrow candidates come first: a ports root has thousands of
+    // subdirectories.
     std::vector<std::filesystem::path> candidates{port, root};
     if (std::filesystem::is_directory(port)) {
       std::ranges::move(subdirectories(port), std::back_inserter(candidates));
+    } else if (std::filesystem::is_directory(root)) {
+      std::ranges::move(subdirectories(root), std::back_inserter(candidates));
     }
     for (const std::filesystem::path& directory : candidates) {
       const std::filesystem::path path = directory / file.name;

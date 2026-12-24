@@ -26,6 +26,8 @@ constexpr std::array report_switches{
     ReportSwitch{.name = "--sbom", .report = Report::sbom},
     ReportSwitch{.name = "--vulnerabilities",
                  .report = Report::vulnerabilities},
+    ReportSwitch{.name = "--cpp-header", .report = Report::cpp_header},
+    ReportSwitch{.name = "--cpp-source", .report = Report::cpp_source},
     ReportSwitch{.name = "--help", .report = Report::help},
     ReportSwitch{.name = "-h", .report = Report::help},
     ReportSwitch{.name = "--version", .report = Report::version}};
@@ -51,6 +53,8 @@ bool store_value(Options& options, std::string_view name,
     options.components.emplace_back(value);
   } else if (name == "--ports") {
     options.ports.emplace_back(value);
+  } else if (name == "--output") {
+    options.output = value;
   } else if (name == "--app-name") {
     options.application.name = value;
   } else if (name == "--app-version") {
@@ -71,19 +75,22 @@ void check_combination(const Options& options) {
   if (sbom && (application.name.empty() || application.version.empty())) {
     throw UsageError("--sbom needs --app-name and --app-version");
   }
-  if (!sbom && !(application.name.empty() && application.version.empty() &&
-                 application.source_url.empty())) {
-    throw UsageError("--app-name, --app-version and --source-url need --sbom");
+  const bool source = options.report == Report::cpp_source;
+  if (!sbom && !(application.name.empty() && application.version.empty())) {
+    throw UsageError("--app-name and --app-version need --sbom");
   }
-  if (options.report != Report::patches && !options.ports.empty()) {
-    throw UsageError("--ports needs --patches");
+  if (!sbom && !source && !application.source_url.empty()) {
+    throw UsageError("--source-url needs --sbom or --cpp-source");
+  }
+  if (options.report != Report::patches && !source && !options.ports.empty()) {
+    throw UsageError("--ports needs --patches or --cpp-source");
   }
   if (!options.components.empty() &&
-      (sbom || options.report == Report::fingerprint ||
+      (sbom || source || options.report == Report::fingerprint ||
        options.report == Report::json)) {
     throw UsageError(
-        "--sbom, --json and --fingerprint cover all components, without "
-        "--component");
+        "--sbom, --json, --cpp-source and --fingerprint cover all components, "
+        "without --component");
   }
 }
 }  // namespace
@@ -151,6 +158,9 @@ Reports (one at a time):
   --vulnerabilities    known vulnerabilities, asked from https://osv.dev with
                        the program curl; sends repository and version of
                        each source, nothing else
+  --cpp-source         the inventory as C++ code, to compile it into the
+                       application; with --ports also recipes and patches
+  --cpp-header         the header <whence/attached.hpp> for that code
   -h, --help           this text
   --version            the version of whence
 
@@ -158,11 +168,14 @@ Options:
   --installed <dir>    the vcpkg installation (default: vcpkg_installed)
   --triplet <name>     the triplet; needed only if several are installed
   --component <name>   only this component; may be repeated
-  --ports <dir>        with --patches: a directory with vcpkg ports, such as
+  --ports <dir>        with --patches or --cpp-source: a directory with vcpkg
+                       ports, such as
                        <vcpkg>/ports or an overlay; may be repeated
+  --output <file>      write to this file instead of standard output
   --app-name <name>    with --sbom: the name of the application
   --app-version <v>    with --sbom: the version of the application
-  --source-url <url>   with --sbom: where to find the sources and patches
+  --source-url <url>   with --sbom or --cpp-source: where to find the sources
+                       and patches
 
 SOURCE_DATE_EPOCH, if set, is the creation time in the SBOM.
 
