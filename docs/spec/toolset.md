@@ -19,11 +19,13 @@ column of each table MUST list exactly the versions that were run.
 - *Enforced by:* [review](enforcement.md#review)
 - *Rationale:* [Tool versions](../guide/maintenance.md#tool-versions)
 
-### TOOL-2: Linux only {#tool-2}
+### TOOL-2: Linux preferred, other platforms possible {#tool-2}
 
-The workspace MUST support Linux, tested on Ubuntu 24.04 LTS. It supports
-no other platform: workflow jobs and presets MUST NOT target macOS or
-Windows.
+The workspace MUST support Linux, the preferred platform, tested on Ubuntu
+24.04 LTS. Other platforms, such as macOS and Windows, remain possible:
+workflow jobs and presets MAY target them in addition to Linux. Such a
+platform counts as supported only once it is tested
+([TOOL-1](#tool-1)); at present Linux is the only one.
 
 - *Enforced by:* [review](enforcement.md#review)
 - *Rationale:* [Tool versions](../guide/maintenance.md#tool-versions)

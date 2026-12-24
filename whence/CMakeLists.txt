@@ -47,7 +47,7 @@ target_link_libraries(whence PRIVATE whence_objects)
 
 # CMake strips the build RPATH on install. A relative install RPATH keeps a
 # shared libwhence in the same prefix loadable and the install relocatable
-# ($ORIGIN: Linux, the only supported platform, docs/spec/toolset.md).
+# ($ORIGIN: Linux, at present the only supported platform, TOOL-2).
 file(RELATIVE_PATH whence_bin_to_lib
   ${CMAKE_INSTALL_FULL_BINDIR} ${CMAKE_INSTALL_FULL_LIBDIR})
 set_target_properties(whence PROPERTIES

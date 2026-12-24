@@ -3,8 +3,9 @@
 Why code that depends on the build target is organized the way it is, and
 how a platform is added. The rules are in the specification:
 [platform code](../spec/platform.md) (PLAT-1 to PLAT-6). Which platforms
-the workspace supports is [TOOL-2](../spec/toolset.md#tool-2): Linux, with
-GCC and Clang ([TOOL-5](../spec/toolset.md#tool-5)). Statements marked
+the workspace supports is [TOOL-2](../spec/toolset.md#tool-2): Linux is
+preferred and at present the only one, with GCC and Clang
+([TOOL-5](../spec/toolset.md#tool-5)); others remain possible. Statements marked
 *(tested)* were verified on this workspace with the tool versions of
 [toolset](../spec/toolset.md).
 
@@ -60,9 +61,9 @@ checks that the values include `auto`, builds and tests every other value
 with the preset `ci`, and expects `not-a-platform` to stop the
 configuration. A broken `generic/platform.cpp`, a switch that accepts any
 value, and `STRINGS` without `auto` each make it fail with the rule's ID
-*(tested)*. Since the workspace supports Linux only, every value has to
-build there; a directory that cannot is code that no supported platform
-tests.
+*(tested)*. Since Linux is at present the only supported
+platform, every value has to build there; a directory that cannot is code
+that no supported platform tests.
 
 ## The interface {#interface}
 
@@ -90,7 +91,7 @@ directory.
 **Where `#if` remains, one header knows the target**
 ([PLAT-4](../spec/platform.md#plat-4)): `libwhence/private/platform_config.hpp`.
 It recognizes Linux, macOS and Windows, and GCC, Clang and MSVC. The
-workspace supports Linux with GCC and Clang only
+workspace at present supports only Linux with GCC and Clang
 ([TOOL-2](../spec/toolset.md#tool-2), [TOOL-5](../spec/toolset.md#tool-5));
 the other branches are prepared, so that a project that adds macOS or
 Windows finds their flags in place, and tested by compiling for those
@@ -244,9 +245,10 @@ registered.
 
 ## Adding a platform {#adding-a-platform}
 
-1. **Support it:** extend [TOOL-2](../spec/toolset.md#tool-2) and the
-   tables of the toolset, with CI jobs and presets for it; supported means
-   tested ([TOOL-1](../spec/toolset.md#tool-1)).
+1. **Support it:** [TOOL-2](../spec/toolset.md#tool-2) allows other
+   platforms next to Linux. Add CI jobs and presets for it, then name it in
+   TOOL-2 and the tables of the toolset; supported means tested
+   ([TOOL-1](../spec/toolset.md#tool-1)).
 2. **A directory, if the code differs:** `<package>/<package>/<platform>/`
    with a `CMakeLists.txt` that adds its sources and its unit test, the
    definitions of the declarations in `private/`

@@ -23,8 +23,16 @@ whence_attach(complete
   EMBED_SOURCES
   PORTS "${DATA}/ports" "${DATA}/ports-as-built")
 
-# What is tested: the two programs, each with its own inventory.
-# Success criteria: both exit with 0; what they check is in their sources.
-# Why it matters: whence-tests.attach passes only if these do.
+# What is tested: whence_attach() without options.
+# Success criteria: the program finds the two components with their licenses,
+#   sources and port files in itself, without the files' content and without
+#   a source URL; exit code 0.
+# Why it matters: it is the shortest call, and it must embed no more than
+#   asked for.
 add_test(NAME plain COMMAND plain)
+
+# What is tested: whence_attach() with SOURCE_URL, EMBED_SOURCES and PORTS.
+# Success criteria: the program finds the source URL and the content of the
+#   patch and the port file in itself; exit code 0.
+# Why it matters: the application passes these sources on from its binary.
 add_test(NAME complete COMMAND complete)

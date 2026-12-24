@@ -20,7 +20,7 @@ a defined handling.
 
 ## Not tested
 
-- **macOS and Windows:** not supported
+- **macOS and Windows:** possible, but not supported at present
   ([TOOL-2](../spec/toolset.md#tool-2)): the presets use GCC and Clang
   flags, the program's install RPATH is Linux's `$ORIGIN`, and the export
   macros are tested with hidden visibility only, not as
