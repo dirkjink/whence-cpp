@@ -53,7 +53,8 @@ presets. The clangd extension uses `.clangd`, which points to `build/dev`
 
 ## Visual Studio
 
-Not supported and not tested ([TOOL-2](../spec/toolset.md#tool-2)).
+Not supported at present and not tested
+([TOOL-2](../spec/toolset.md#tool-2)).
 Expected problems:
 
 - **Schema version:** Microsoft documents preset support up to schema

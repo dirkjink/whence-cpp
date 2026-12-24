@@ -15,8 +15,8 @@
 #include <unistd.h>
 
 // POSIX: standard C++ starts programs only through a shell (std::system).
-// There is no second implementation to choose from (PLAT-1), because the
-// workspace supports Linux only (TOOL-2).
+// There is no second implementation to choose from (PLAT-1), because Linux is
+// at present the only supported platform (TOOL-2).
 namespace whence_app {
 namespace {
 [[noreturn]] void fail(int error, const std::string& what) {
