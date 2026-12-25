@@ -167,21 +167,21 @@ for (const auto& component : whence::read_components("vcpkg_installed/x64-linux"
 Linux with GCC 13 or Clang 18 or newer, CMake 3.28 and Ninja:
 
 ```sh
-export VCPKG_ROOT=~/vcpkg                         # vcpkg setup: docs/guide/vcpkg.md
+export VCPKG_ROOT=~/vcpkg                         # vcpkg setup: https://dirkjink.github.io/cmake-canonical/guide/vcpkg/
 cmake --workflow --preset ci                      # static, Release, -Werror, all tests
 build/ci/whence/whence --help
 ```
 
 Every other check and preset, and how to run it locally:
-[docs/guide/quality.md](docs/guide/quality.md#locally). CI runs them on
-every pull request; [docs/spec/enforcement.md](docs/spec/enforcement.md)
+[quality checks](https://dirkjink.github.io/cmake-canonical/guide/quality/#locally). CI runs them on
+every pull request; [enforcement](https://dirkjink.github.io/cmake-canonical/spec/enforcement/)
 lists each check and the rules it enforces.
 
 ```
 workspace/
 ├── libwhence/                # library package: reads the installation, writes the reports
 ├── whence/                   # program package: command line and console output
-├── docs/                     # specification, guide, decision records
+├── docs/                     # decision records, fingerprint
 └── build/                    # everything a build creates; ignored
 ```
 
@@ -189,15 +189,16 @@ workspace/
 
 The project started from the template
 [cmake-canonical](https://github.com/dirkjink/cmake-canonical) and follows its
-layout and rules, with C++23 in place of C++20.
+layout and rules, with C++23 in place of C++20 and a few other
+[deviations](CONVENTION.md#deviations-from-the-template).
 
-The rules are in the **specification** ([docs/spec/](docs/spec/index.md)):
+The rules are in the template's **specification** ([overview](https://dirkjink.github.io/cmake-canonical/spec/)):
 each rule has an ID and names what enforces it, from the
-[layout](docs/spec/layout.md) to the [repository](docs/spec/repository.md);
+[layout](https://dirkjink.github.io/cmake-canonical/spec/layout/) to the [repository](https://dirkjink.github.io/cmake-canonical/spec/repository/);
 [CONVENTION.md](CONVENTION.md) sums up the most important ones on one page. The
-**guide** ([docs/guide/](docs/guide/index.md)) explains them and leads by
-task to what to read: [adding code](docs/guide/adding-a-package.md),
-[dependencies](docs/guide/dependencies.md), [releasing](docs/guide/releasing.md)
+**guide** ([overview](https://dirkjink.github.io/cmake-canonical/guide/)) explains them and leads by
+task to what to read: [adding code](https://dirkjink.github.io/cmake-canonical/guide/adding-a-package/),
+[dependencies](https://dirkjink.github.io/cmake-canonical/guide/dependencies/), [releasing](https://dirkjink.github.io/cmake-canonical/guide/releasing/)
 and more. How to contribute: [CONTRIBUTING.md](CONTRIBUTING.md). The docs
 site, with the test evidence, the coverage report and the API reference,
 is published at <https://dirkjink.github.io/whence-cpp/>.

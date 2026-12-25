@@ -2,14 +2,14 @@
 # Distributed under the terms of the MIT License.
 # SPDX-License-Identifier: MIT
 
-# Checks the layout rules of the specification (docs/spec/layout.md,
+# Checks the layout rules of the specification (https://dirkjink.github.io/cmake-canonical/spec/layout/,
 # presets.md, dependencies.md, CODE-38 of code.md, and PLAT-4 and PLAT-5 of
 # platform.md) on the layout
 # layout.cmake finds. Every finding is printed with the ID of the rule it
 # violates,
 #   layout: [<rule ID>] <path>: <what is wrong>
 # and any finding fails the script. A project without workspaces/ that
-# follows the rules passes unchanged. docs/spec/enforcement.md, "Layout
+# follows the rules passes unchanged. https://dirkjink.github.io/cmake-canonical/spec/enforcement/, "Layout
 # checker", lists the rules checked here:
 #
 # LAY-1   every directory at workspace level is special or a package; a
@@ -899,7 +899,7 @@ if(count GREATER 0)
   foreach(text IN LISTS findings)
     message("layout: ${text}")
   endforeach()
-  message(FATAL_ERROR "layout: ${count} finding(s); the rules: docs/spec/ (layout.md, presets.md, dependencies.md, code.md, platform.md)")
+  message(FATAL_ERROR "layout: ${count} finding(s); the rules: https://dirkjink.github.io/cmake-canonical/spec/ (layout, presets, dependencies, code, platform)")
 endif()
 list(LENGTH nested nested_count)
 list(LENGTH packages package_count)

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT
 
 # Builds, tests and installs the workspace on macOS or Windows, for the jobs
-# of the Build workflow (docs/spec/enforcement.md, "macOS and Windows").
+# of the Build workflow (CONVENTION.md, "Deviations from the template").
 # Without vcpkg and without a preset, as somebody installs whence from the
 # source archive; the presets hold flags of GCC and Clang and are for Linux.
 # CMake picks the generator: Makefiles on macOS, the newest Visual Studio on

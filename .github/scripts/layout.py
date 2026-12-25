@@ -7,7 +7,7 @@ discover() runs discover-layout.cmake (CMake script mode) and returns its
 JSON: {"nested": [{"path", "name"}], "packages": [{"path", "name",
 "workspace", "kind", "tests"}]}, packages in build order. There is no second
 implementation in Python, so the scripts and the workflows cannot disagree
-on what a package is (docs/spec/layout.md, "Terms").
+on what a package is (https://dirkjink.github.io/cmake-canonical/spec/layout/, "Terms").
 
 Imported by tidy-changed.py, generate-test-catalog.py and vcpkg-sbom.py;
 they run from the repository root, with cmake and git on the PATH.

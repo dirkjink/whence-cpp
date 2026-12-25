@@ -2,9 +2,9 @@
 # Distributed under the terms of the MIT License.
 # SPDX-License-Identifier: MIT
 
-# Runs the checks of docs/spec/enforcement.md that build or read the
+# Runs the checks of https://dirkjink.github.io/cmake-canonical/spec/enforcement/ that build or read the
 # sources: the workflow presets "ci" (on every supported compiler,
-# docs/spec/toolset.md) and "multi", the presets "shared", "asan" and
+# https://dirkjink.github.io/cmake-canonical/spec/toolset/) and "multi", the presets "shared", "asan" and
 # "tidy", every value of every platform switch <PKG>_PLATFORM, the
 # standalone build of every package against an installation,
 # the standalone build of every nested workspace, the layout check, the
@@ -19,7 +19,7 @@
 # analyzes only the files the change can affect
 # (.github/scripts/tidy-changed.py), a push to main and the scheduled run
 # every file. Every job that configures gets vcpkg at the registry baseline
-# (.github/actions/setup-vcpkg, docs/guide/vcpkg.md).
+# (.github/actions/setup-vcpkg, https://dirkjink.github.io/cmake-canonical/guide/vcpkg/).
 #
 # All actions are pinned to commit SHAs, not mutable tags: a moved tag would
 # otherwise run foreign code with this workflow's token. Dependabot keeps the
@@ -201,12 +201,12 @@ jobs:
       - name: Build, test and install
         uses: ./.github/actions/build-desktop
 
-  # The other presets (docs/guide/quality.md, "Running the checks
+  # The other presets (https://dirkjink.github.io/cmake-canonical/guide/quality/, "Running the checks
   # locally"), with GCC 13, the compiler of the reference jobs. "multi",
   # "shared" and "asan" are configured with warnings as errors first (rule
   # PRE-6): the presets leave it off for local work, CI does not; the
   # workflow preset "multi" keeps the cached value. "tidy" needs CMake 3.30
-  # or newer (docs/spec/toolset.md); the runner image's CMake is printed
+  # or newer (https://dirkjink.github.io/cmake-canonical/spec/toolset/); the runner image's CMake is printed
   # first. In a pull request "tidy" only
   # configures and runs clang-tidy on the changed source files and on those
   # that include a changed header or one generated from a changed file
@@ -238,7 +238,7 @@ jobs:
           persist-credentials: false
           fetch-depth: ${{ (matrix.preset == 'tidy' && github.event_name == 'pull_request') && '0' || '1' }}
 
-      # clang-tidy 20 from the Ubuntu archive, as tested in docs/spec/toolset.md; the
+      # clang-tidy 20 from the Ubuntu archive, as tested in https://dirkjink.github.io/cmake-canonical/spec/toolset/; the
       # preset calls the unversioned name, which the image may not provide.
       - name: Install clang-tidy
         if: matrix.preset == 'tidy'
@@ -303,7 +303,7 @@ jobs:
           nested=$(cmake -D LAYOUT_SELECT=nested -P .github/scripts/discover-layout.cmake)
           echo "nested=$nested" >> "$GITHUB_OUTPUT"
 
-  # The layout rules (docs/spec/enforcement.md, "Layout checker") on the
+  # The layout rules (https://dirkjink.github.io/cmake-canonical/spec/enforcement/, "Layout checker") on the
   # repository, then on the fixture trees: each valid tree must pass, each
   # violation must fail with exactly the rule it is named after. Reads the sources
   # only, so it runs for every change, like the formatting check.
@@ -366,7 +366,7 @@ jobs:
   # of an installed library. With a prefix per workspace it also catches a
   # package of a nested workspace that uses a package outside it. Without the presets, the vcpkg
   # toolchain and the workspace manifest are passed explicitly
-  # (rule DEP-1; docs/guide/vcpkg.md, "Recipes").
+  # (rule DEP-1; https://dirkjink.github.io/cmake-canonical/guide/vcpkg/, "Recipes").
   standalone:
     name: Standalone against an installation (${{ matrix.libraries }}, gcc-13)
     needs: changes
@@ -446,7 +446,7 @@ jobs:
   # (RelWithDebInfo), which records the source and build paths, and with the
   # preset's build directory below the sources, which the map covers. The
   # copies come from the source archive of the release, submodules included
-  # (docs/guide/releasing.md).
+  # (https://dirkjink.github.io/cmake-canonical/guide/releasing/).
   reproducible:
     name: Reproducible (${{ matrix.compiler.name }})
     needs: changes
@@ -519,7 +519,7 @@ jobs:
           persist-credentials: false
 
       # clang-format 20 from the Ubuntu archive; every version from 19 on
-      # gives the same output (docs/spec/toolset.md).
+      # gives the same output (https://dirkjink.github.io/cmake-canonical/spec/toolset/).
       - name: Install clang-format
         run: .github/scripts/apt-install.sh clang-format-20
 
@@ -545,13 +545,9 @@ jobs:
       - name: Check the gitlinks
         run: .github/scripts/check-gitlinks.sh
 
-      # The specification's structure and every rule ID cited in the
-      # repository (docs/spec/index.md, "Keeping the structure"); the
-      # self-test first, so a broken checker cannot pass a broken tree.
-      - name: Check the documentation
-        run: |
-          python3 .github/scripts/check-docs.py --self-test
-          python3 .github/scripts/check-docs.py
+      # The script that names the pages of the docs site for the Docs workflow.
+      - name: Check the documentation script
+        run: python3 .github/scripts/check-docs.py --self-test
 
       # The scripts' own regression tests: the incremental clang-tidy
       # selection, the test-evidence check, the SBOM and the dependency
@@ -562,7 +558,7 @@ jobs:
           python3 .github/scripts/test-tidy-changed.py
           python3 .github/scripts/test-reports.py
 
-  # SBOM of what ships, scanned against OSV (rule QA-9; docs/guide/vcpkg.md,
+  # SBOM of what ships, scanned against OSV (rule QA-9; https://dirkjink.github.io/cmake-canonical/guide/vcpkg/,
   # "Vulnerability scan"). Deliberately not part of the required check
   # "Build": a newly published advisory must be visible at once, but it must
   # not block unrelated pull requests. vcpkg installs the manifest without
@@ -617,7 +613,7 @@ jobs:
           if-no-files-found: error
 
   # The rationale blocks of the tests feed the test-evidence page of the docs
-  # site (docs/spec/testing.md, TEST-7); a missing or malformed one fails here,
+  # site (https://dirkjink.github.io/cmake-canonical/spec/testing/, TEST-7); a missing or malformed one fails here,
   # before it can reach the page. Reads the sources only, no build needed,
   # so it runs for every change: the job "Changes" counts its script,
   # generate-test-catalog.py, as documentation.

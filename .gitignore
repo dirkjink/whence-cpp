@@ -9,7 +9,7 @@
 /workspaces/*/CMakeUserPresets.json
 
 # Created by a manual "vcpkg install" in the workspace root; the presets
-# install into build/<preset>/vcpkg_installed/ instead (docs/guide/vcpkg.md).
+# install into build/<preset>/vcpkg_installed/ instead (https://dirkjink.github.io/cmake-canonical/guide/vcpkg/).
 /vcpkg_installed/
 /workspaces/*/vcpkg_installed/
 
