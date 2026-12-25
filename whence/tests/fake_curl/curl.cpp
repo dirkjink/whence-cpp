@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 dirkjink
+//
+// SPDX-License-Identifier: MIT
+
 // Not a test: whence-tests.vulnerabilities,
 // whence-tests.vulnerabilities-offline Stands in for the program curl: checks
 // how whence calls it and prints an answer of OSV.

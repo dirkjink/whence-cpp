@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 dirkjink
+//
+// SPDX-License-Identifier: MIT
+
 // Replays inputs through a fuzz target in every test run, with any compiler:
 // the empty input, then every file in the directories or files given on the
 // command line, in sorted order. Linked in place of libFuzzer when the

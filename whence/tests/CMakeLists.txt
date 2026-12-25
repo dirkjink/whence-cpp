@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
+# SPDX-License-Identifier: MIT
+
 # Functional tests of the program: in-tree against the built target, or
 # standalone against an installed binary:
 #   cmake -S whence/tests -B build/whence-tests -DCMAKE_PROGRAM_PATH=<install-prefix>/bin

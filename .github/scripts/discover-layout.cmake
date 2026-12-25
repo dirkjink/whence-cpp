@@ -1,5 +1,5 @@
-# Copyright (c) 2026 dirkjink
-# Distributed under the terms of the MIT License.
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
 # SPDX-License-Identifier: MIT
 
 # Prints the layout found by layout.cmake as one line of JSON, for the

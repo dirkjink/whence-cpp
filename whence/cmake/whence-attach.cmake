@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
+# SPDX-License-Identifier: MIT
+
 # whence_attach(<target>
 #   [SOURCE_URL <url>]    where recipients find the sources and patches
 #   [EMBED_SOURCES]       include the content of the recipes and patches

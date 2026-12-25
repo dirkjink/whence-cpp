@@ -94,9 +94,10 @@ each spec file.
 
 ## Code
 
-- C++23 and C17, without compiler extensions
-  ([CODE-1](https://dirkjink.github.io/cmake-canonical/spec/code/#code-1) with a [deviation](#deviations-from-the-template), [CODE-2](https://dirkjink.github.io/cmake-canonical/spec/code/#code-2)).
-- Files: `.cpp`, `.hpp`, `.test.cpp`, `.cppm`, `.c`, `.h`, named
+- C++23 ([deviation](#deviations-from-the-template)) and C23, without compiler
+  extensions; only what every supported compiler implements
+  ([CODE-1](https://dirkjink.github.io/cmake-canonical/spec/code/#code-1), [CODE-2](https://dirkjink.github.io/cmake-canonical/spec/code/#code-2)).
+- Files: `.cpp`, `.hpp`, `.test.cpp`, `.cppm`, `.c`, `.h`, `.test.c`, named
   `lower_case`; headers use `#pragma once` and compile on their own
   ([CODE-3](https://dirkjink.github.io/cmake-canonical/spec/code/#code-3) to [CODE-6](https://dirkjink.github.io/cmake-canonical/spec/code/#code-6)).
 - Includes always as `<libwhence/report.hpp>`, never with `""`, in five
@@ -109,6 +110,11 @@ each spec file.
 - Names: types `PascalCase`, everything else `lower_case`, private members
   `lower_case_`, macros `UPPER_CASE` with the package prefix
   ([CODE-13](https://dirkjink.github.io/cmake-canonical/spec/code/#code-13)).
+- Names in C: `lower_case`, enumerators and macros `UPPER_CASE`; public
+  names read `<prefix>_<module>_<name>`, everything that one source file
+  uses alone is `static` ([CODE-20](https://dirkjink.github.io/cmake-canonical/spec/code/#code-20),
+  [CODE-39](https://dirkjink.github.io/cmake-canonical/spec/code/#code-39),
+  [CODE-40](https://dirkjink.github.io/cmake-canonical/spec/code/#code-40)).
 - Namespaces: `whence` for `libwhence`, one nested level per public
   subdirectory (`whence::core`), internals in `details`, programs in
   `<name>_app` ([CODE-14](https://dirkjink.github.io/cmake-canonical/spec/code/#code-14) to
@@ -201,21 +207,24 @@ each spec file.
   top-level `project()` and `vcpkg.json`; packages keep versions of their
   own ([REL-1](https://dirkjink.github.io/cmake-canonical/spec/release/#rel-1) to
   [REL-3](https://dirkjink.github.io/cmake-canonical/spec/release/#rel-3)).
+- Every file states copyright holder and license, one line per holder
+  ([LIC-1](https://dirkjink.github.io/cmake-canonical/spec/licensing/#lic-1),
+  [LIC-2](https://dirkjink.github.io/cmake-canonical/spec/licensing/#lic-2)); every package installs its
+  `LICENSE` ([LIC-4](https://dirkjink.github.io/cmake-canonical/spec/licensing/#lic-4)); contributions come
+  under the project's license ([LIC-6](https://dirkjink.github.io/cmake-canonical/spec/licensing/#lic-6)).
 - Rules are cited by their ID (`CODE-9`), never by a section title
   ([specification](https://dirkjink.github.io/cmake-canonical/spec/#rule-ids)).
 
 ## Deviations from the template
 
-These points replace the rules of the template that they name:
+These points replace the rules of the template that they name. The project was
+last compared with the template at its commit
+[c60037f](https://github.com/dirkjink/cmake-canonical/commit/c60037f):
 
 - **Languages** ([CODE-1](https://dirkjink.github.io/cmake-canonical/spec/code/#code-1)): a C++ target
-  requires C++23, not C++20, and a C target C17, not C23. A newer feature is
-  used only once every supported compiler and its standard library
-  implement it; `<print>` (missing in GCC 13) and `std::expected` (missing
+  requires C++23, not C++20. A feature of it is used only once every
+  supported compiler and its standard library implement it; `<print>` (missing in GCC 13) and `std::expected` (missing
   with Clang 18) are not.
-- **Languages of the presets** ([PRE-10](https://dirkjink.github.io/cmake-canonical/spec/presets/#pre-10)):
-  the workspace has no C code, so `project()` enables only C++ and the
-  policy file sets no flags for C.
 - **Platforms** ([TOOL-2](https://dirkjink.github.io/cmake-canonical/spec/toolset/#tool-2)): macOS (15 on
   arm64, 26 on x64) and Windows (Server 2022 and 2025) are supported besides
   Linux. There the workspace builds without a preset and without a
@@ -226,8 +235,6 @@ These points replace the rules of the template that they name:
   tested in addition are Apple Clang 17.0.0.17000013 and 21.0.0.21000101, MSVC
   19.44.35230 (Visual Studio 2022) and 19.52.37032 (Visual Studio 2026), and
   CMake 3.31.6 and 4.5.0.
-- **Licensing** ([LIC-1](https://dirkjink.github.io/cmake-canonical/spec/licensing/#lic-1) to
-  [LIC-6](https://dirkjink.github.io/cmake-canonical/spec/licensing/#lic-6)): not adopted yet.
 - **Form of the specification** ([REPO-7](https://dirkjink.github.io/cmake-canonical/spec/repository/#repo-7))
   and **adoption** ([REPO-8](https://dirkjink.github.io/cmake-canonical/spec/repository/#repo-8)): checked
   in the template only.

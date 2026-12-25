@@ -1,8 +1,8 @@
-# Copyright (c) 2026 dirkjink
-# Distributed under the terms of the MIT License.
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
 # SPDX-License-Identifier: MIT
 
-# Nightly time-boxed fuzzing of the fuzz targets (*.fuzz.cpp next to the
+# Nightly time-boxed fuzzing of the fuzz targets (*.fuzz.cpp, *.fuzz.c next to the
 # code, https://dirkjink.github.io/cmake-canonical/spec/testing/, TEST-8) with libFuzzer, AddressSanitizer and
 # UndefinedBehaviorSanitizer - on the project's own toolchain, no OSS-Fuzz
 # containers. In every regular test run the same targets run in cheap
@@ -45,7 +45,8 @@ jobs:
           persist-credentials: false
 
       # The file name is the convention, and the target name follows from the
-      # path as in <package>_add_fuzz_target(): <package>/<path>.fuzz.cpp ->
+      # path as in <package>_add_fuzz_target(): <package>/<path>.fuzz.cpp
+      # (or .fuzz.c) ->
       # target <path with "." for "/">.fuzz, so there is no list to keep in
       # sync. The package, nested workspaces included, comes from the layout
       # discovery (.github/scripts/layout.py). The layout checker's
@@ -53,7 +54,7 @@ jobs:
       - name: List the fuzz targets
         id: list
         run: |
-          targets=$(git ls-files '*.fuzz.cpp' ':(exclude).github/layout-fixtures/**' | python3 -c '
+          targets=$(git ls-files '*.fuzz.cpp' '*.fuzz.c' ':(exclude).github/layout-fixtures/**' | python3 -c '
           import json, sys
           sys.path.insert(0, ".github/scripts")
           from layout import discover, package_of
@@ -64,7 +65,7 @@ jobs:
               if package is None:
                   sys.exit(f"{line}: not inside a package")
               rest = line.removeprefix(package["path"] + "/")
-              out.append({"package": package["path"], "target": rest.removesuffix(".cpp").replace("/", ".")})
+              out.append({"package": package["path"], "target": rest.rsplit(".", 1)[0].replace("/", ".")})
           print(json.dumps(sorted(out, key=lambda t: t["target"])))')
           echo "targets: $targets"
           echo "targets=$targets" >> "$GITHUB_OUTPUT"

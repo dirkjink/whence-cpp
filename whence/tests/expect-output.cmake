@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
+# SPDX-License-Identifier: MIT
+
 # Runs a program and checks its exit code and its output, for the functional
 # tests in CMakeLists.txt next to this file. CTest's PASS_REGULAR_EXPRESSION
 # would ignore the exit code: a program that printed the right line and then

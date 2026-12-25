@@ -1,5 +1,5 @@
-# Copyright (c) 2026 dirkjink
-# Distributed under the terms of the MIT License.
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
 # SPDX-License-Identifier: MIT
 
 # Tests check-layout.cmake on the fixture trees in .github/layout-fixtures/.
@@ -83,6 +83,7 @@ set(fixtures
   dep-3-pin-differs
   dep-13-gitlink-outside
   test-8-fuzz-option-missing
+  test-8-fuzz-option-missing-c
   code-38-format-missing
   code-38-other-prefix
   plat-4-raw-macro

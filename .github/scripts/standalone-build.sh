@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Copyright (c) 2026 dirkjink
-# Distributed under the terms of the MIT License.
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
 # SPDX-License-Identifier: MIT
 
 # Builds every package on its own, as a consumer would, and then runs its
@@ -27,6 +27,9 @@
 # shared installation too: exports, RPATH and the installed package
 # configuration (rule TEST-3). Every ctest run fails when it finds no test,
 # so a test that drops out of the build cannot pass unnoticed.
+#
+# Every package must install its license, the same text as the LICENSE of
+# the repository, to share/licenses/<package>/ (rule LIC-4).
 #
 # Needs VCPKG_ROOT, CMake, Ninja, git and jq. Build trees go to
 # build/standalone/<static|shared>/<package path>.
@@ -96,6 +99,10 @@ for row in "${packages[@]}"; do
   cmake --build "$trees/$path" </dev/null
   ctest --test-dir "$trees/$path" --output-on-failure --no-tests=error </dev/null
   cmake --install "$trees/$path" --prefix "$prefix" </dev/null
+  if ! cmp "$root/LICENSE" "$prefix/share/licenses/${path##*/}/LICENSE"; then
+    echo "error: $path does not install the repository's LICENSE (rule LIC-4)" >&2
+    exit 1
+  fi
   endgroup
 
   if [ "$tests" = true ]; then

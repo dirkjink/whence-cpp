@@ -1,5 +1,5 @@
-# Copyright (c) 2026 dirkjink
-# Distributed under the terms of the MIT License.
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
 # SPDX-License-Identifier: MIT
 
 # Runs the checks of https://dirkjink.github.io/cmake-canonical/spec/enforcement/ that build or read the
@@ -8,7 +8,7 @@
 # "tidy", every value of every platform switch <PKG>_PLATFORM, the
 # standalone build of every package against an installation,
 # the standalone build of every nested workspace, the layout check, the
-# formatting check, codespell and the gitlink check. Further jobs check that
+# formatting check, codespell, the license check and the gitlink check. Further jobs check that
 # the build is reproducible and that every test carries a well-formed
 # rationale block. Packages and nested workspaces come from the layout
 # discovery (.github/scripts/discover-layout.cmake), never from a list
@@ -264,7 +264,7 @@ jobs:
               cmake --preset multi -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
               cmake --workflow --preset multi ;;
             tidy)
-              cmake --preset tidy -DCMAKE_CXX_CLANG_TIDY=clang-tidy-20
+              cmake --preset tidy -DCMAKE_C_CLANG_TIDY=clang-tidy-20 -DCMAKE_CXX_CLANG_TIDY=clang-tidy-20
               if [ "$EVENT" = pull_request ]; then
                 python3 .github/scripts/tidy-changed.py --build-dir build/tidy \
                   --base "$BASE" --head "$HEAD" --clang-tidy clang-tidy-20
@@ -505,7 +505,8 @@ jobs:
         if: always() && env.VCPKG_ROOT != ''
         uses: ./.github/actions/save-vcpkg
 
-  # Formatting (.clang-format), spelling (.codespellrc) and the gitlinks of
+  # Formatting (.clang-format), spelling (.codespellrc), copyright and
+  # license of every file (REUSE.toml, rule LIC-1) and the gitlinks of
   # the submodules (rule DEP-13). Reads the sources only, no
   # build needed.
   style:
@@ -530,7 +531,7 @@ jobs:
 
       # In a virtual environment: the runner's Python is externally managed
       # (PEP 668). Hash-pinned, see .github/requirements.txt.
-      - name: Install codespell
+      - name: Install codespell and reuse
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --require-hashes -r .github/requirements.txt
@@ -539,6 +540,11 @@ jobs:
         run: |
           "$RUNNER_TEMP/venv/bin/codespell" --version
           "$RUNNER_TEMP/venv/bin/codespell"
+
+      - name: Check the copyright and license of every file
+        run: |
+          "$RUNNER_TEMP/venv/bin/reuse" --version
+          "$RUNNER_TEMP/venv/bin/reuse" lint
 
       # A repository committed into the work tree without .gitmodules entry
       # is no submodule: clones leave it empty without an error.

@@ -1,5 +1,5 @@
-# Copyright (c) 2026 dirkjink
-# Distributed under the terms of the MIT License.
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
 # SPDX-License-Identifier: MIT
 
 # The one discovery of the repository's layout: which directories are
@@ -24,7 +24,8 @@
 # - Packages: a directory directly below a workspace that is not special
 #   (below) and whose CMakeLists.txt calls project().
 # - Special at every workspace level: docs, third_party, external, build,
-#   workspaces, vcpkg-ports (overlay ports, rule DEP-24) and
+#   workspaces, vcpkg-ports (overlay ports, rule DEP-24), LICENSES (the
+#   license texts, rule LIC-3) and
 #   every directory whose name starts with "." (tool settings such as
 #   .github).
 # - Excluded trees (LAYOUT_EXCLUDED_TREES): .github/layout-fixtures/, the
@@ -47,7 +48,7 @@
 
 include_guard(GLOBAL)
 
-set(LAYOUT_SPECIAL_DIRS docs third_party external build workspaces vcpkg-ports)
+set(LAYOUT_SPECIAL_DIRS docs third_party external build workspaces vcpkg-ports LICENSES)
 # Paths relative to the root, without a trailing slash.
 set(LAYOUT_EXCLUDED_TREES .github/layout-fixtures)
 

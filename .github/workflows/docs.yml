@@ -1,5 +1,5 @@
-# Copyright (c) 2026 dirkjink
-# Distributed under the terms of the MIT License.
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
 # SPDX-License-Identifier: MIT
 
 # Builds the docs site with Zensical and publishes it to GitHub Pages: the
@@ -100,7 +100,7 @@ jobs:
           mapfile -t filters < <(jq -r '.packages[] | "--filter=\(.path)/\(.name)/"' <<<"$layout")
           test "${#filters[@]}" -gt 0
           gcovr --root . "${filters[@]}" \
-            --exclude '.*\.test\.cpp$' --exclude '.*\.fuzz\.cpp$' \
+            --exclude '.*\.test\.(c|cpp)$' --exclude '.*\.fuzz\.(c|cpp)$' \
             --gcov-executable gcov-13 \
             --html-details build/docs/coverage/index.html --html-title "whence-cpp – Coverage" \
             --json-summary build/docs/coverage-summary.json \

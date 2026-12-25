@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 dirkjink
+//
+// SPDX-License-Identifier: MIT
+
 #include <whence/options.hpp>
 #include <whence/output.hpp>
 #include <whence/private/console.hpp>

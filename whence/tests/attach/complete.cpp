@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 dirkjink
+//
+// SPDX-License-Identifier: MIT
+
 // Not a test: whence-tests.attach
 // The inventory with a source URL and with the recipes and patches.
 #include <whence/attached.hpp>

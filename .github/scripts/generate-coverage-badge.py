@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 dirkjink
-# Distributed under the terms of the MIT License.
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
 # SPDX-License-Identifier: MIT
 """Generate a self-hosted coverage badge (SVG) from gcovr's JSON summary.
 

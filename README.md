@@ -199,6 +199,7 @@ each rule has an ID and names what enforces it, from the
 **guide** ([overview](https://dirkjink.github.io/cmake-canonical/guide/)) explains them and leads by
 task to what to read: [adding code](https://dirkjink.github.io/cmake-canonical/guide/adding-a-package/),
 [dependencies](https://dirkjink.github.io/cmake-canonical/guide/dependencies/), [releasing](https://dirkjink.github.io/cmake-canonical/guide/releasing/)
-and more. How to contribute: [CONTRIBUTING.md](CONTRIBUTING.md). The docs
+and more. How to contribute: [CONTRIBUTING.md](CONTRIBUTING.md). License:
+[MIT](LICENSE), stated in every file ([licensing](https://dirkjink.github.io/cmake-canonical/guide/licensing/)). The docs
 site, with the test evidence, the coverage report and the API reference,
 is published at <https://dirkjink.github.io/whence-cpp/>.

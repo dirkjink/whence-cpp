@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
+# SPDX-License-Identifier: MIT
+
 cmake_minimum_required(VERSION 3.28...4.4)
 
 # In-source builds would drop generated headers (export.hpp, version.hpp)
@@ -22,7 +26,7 @@ option(LIBWHENCE_BUILD_TESTS "Build libwhence unit and functional tests" ${PROJE
 option(LIBWHENCE_BUILD_API_DOCS "Add the target libwhence_api_docs (requires Doxygen)" OFF)
 option(LIBWHENCE_FUZZING "Build the fuzz targets as libFuzzer executables (Clang)" OFF)
 if(LIBWHENCE_FUZZING AND NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-  message(FATAL_ERROR "LIBWHENCE_FUZZING requires Clang (libFuzzer); use the preset fuzz with CXX=clang++")
+  message(FATAL_ERROR "LIBWHENCE_FUZZING requires Clang (libFuzzer); use the preset fuzz with CC=clang CXX=clang++")
 endif()
 
 include(GenerateExportHeader)
@@ -194,6 +198,8 @@ install(FILES
     ${PROJECT_BINARY_DIR}/libwhence-config.cmake
     ${PROJECT_BINARY_DIR}/libwhence-config-version.cmake
   DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/libwhence)
+install(FILES LICENSE
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/libwhence)
 
 # --- Functional tests -------------------------------------------------------------
 if(BUILD_TESTING AND LIBWHENCE_BUILD_TESTS)

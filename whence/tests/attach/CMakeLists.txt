@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
+# SPDX-License-Identifier: MIT
+
 # An application that uses whence_attach(), configured, built and run by the
 # test whence-tests.attach, which says where the package whence is.
 cmake_minimum_required(VERSION 3.28...4.4)
