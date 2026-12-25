@@ -4,8 +4,8 @@
 # SPDX-License-Identifier: MIT
 
 # Builds every package on its own, as a consumer would, and then runs its
-# functional tests against the installation (docs/spec/layout.md, LAY-2;
-# docs/spec/testing.md, TEST-3).
+# functional tests against the installation (https://dirkjink.github.io/cmake-canonical/spec/layout/, LAY-2;
+# https://dirkjink.github.io/cmake-canonical/spec/testing/, TEST-3).
 # The packages come from the layout discovery (discover-layout.cmake), in
 # build order, so there is no list to keep in sync.
 #
@@ -48,7 +48,7 @@ case "$libraries" in
 esac
 trees=build/standalone/$libraries
 root=$PWD
-toolchain=${VCPKG_ROOT:?VCPKG_ROOT is not set (docs/guide/vcpkg.md)}/scripts/buildsystems/vcpkg.cmake
+toolchain=${VCPKG_ROOT:?VCPKG_ROOT is not set (https://dirkjink.github.io/cmake-canonical/guide/vcpkg/)}/scripts/buildsystems/vcpkg.cmake
 layout=$(cmake -P "$root/.github/scripts/discover-layout.cmake")
 
 group() { if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::group::$*"; else echo "== $*"; fi; }

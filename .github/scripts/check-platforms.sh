@@ -3,7 +3,7 @@
 # Distributed under the terms of the MIT License.
 # SPDX-License-Identifier: MIT
 # Builds and tests every platform directory of every package, not only the
-# one that "auto" picks (docs/spec/platform.md, PLAT-2 and PLAT-3). The
+# one that "auto" picks (https://dirkjink.github.io/cmake-canonical/spec/platform/, PLAT-2 and PLAT-3). The
 # switches come from the build, never from a list here: the preset "ci"
 # configures the workspace once, and every cache variable <PKG>_PLATFORM
 # with a STRINGS property (CMakeCache.txt: <PKG>_PLATFORM-STRINGS) is one
@@ -19,7 +19,7 @@
 #
 # STRINGS lists what the system at hand can build, so every value must build
 # and pass here. A directory for another system is built by the job for it
-# (docs/spec/toolset.md, TOOL-2). A workspace without a switch passes.
+# (https://dirkjink.github.io/cmake-canonical/spec/toolset/, TOOL-2). A workspace without a switch passes.
 #
 # Needs VCPKG_ROOT, CMake and Ninja. Build trees go to
 # <build root>/<switch>-<value>.
@@ -33,7 +33,7 @@ if [ $# -gt 1 ]; then
   exit 2
 fi
 trees=${1:-build/platforms}
-: "${VCPKG_ROOT:?VCPKG_ROOT is not set (docs/guide/vcpkg.md)}"
+: "${VCPKG_ROOT:?VCPKG_ROOT is not set (https://dirkjink.github.io/cmake-canonical/guide/vcpkg/)}"
 invalid=not-a-platform
 
 group() { if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::group::$*"; else echo "== $*"; fi; }
@@ -91,7 +91,7 @@ for row in "${switches[@]}"; do
 done
 
 if [ "$failures" -gt 0 ]; then
-  echo "platforms: $failures finding(s); the rules: docs/spec/platform.md" >&2
+  echo "platforms: $failures finding(s); the rules: https://dirkjink.github.io/cmake-canonical/spec/platform/" >&2
   exit 1
 fi
 echo "platforms: ok (${#switches[@]} switch(es))"

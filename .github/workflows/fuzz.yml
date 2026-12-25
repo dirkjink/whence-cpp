@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT
 
 # Nightly time-boxed fuzzing of the fuzz targets (*.fuzz.cpp next to the
-# code, docs/spec/testing.md, TEST-8) with libFuzzer, AddressSanitizer and
+# code, https://dirkjink.github.io/cmake-canonical/spec/testing/, TEST-8) with libFuzzer, AddressSanitizer and
 # UndefinedBehaviorSanitizer - on the project's own toolchain, no OSS-Fuzz
 # containers. In every regular test run the same targets run in cheap
 # regression mode (the empty input plus the checked-in corpus); here they
@@ -91,7 +91,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # Clang 20 of the Ubuntu archive (docs/spec/toolset.md), with the runtimes of
+      # Clang 20 of the Ubuntu archive (https://dirkjink.github.io/cmake-canonical/spec/toolset/), with the runtimes of
       # libFuzzer and the sanitizers, and clang-scan-deps for CMake's module
       # scan.
       - name: Install the compiler

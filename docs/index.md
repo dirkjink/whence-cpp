@@ -10,12 +10,13 @@ The workspace follows the template
 packages in the P1204R0 layout (Canonical Project Structure) that build, test
 and install on their own or together.
 
-The documentation has two kinds of page
-([decision record 0002](decisions/0002-docs-structure.md)):
+The rules and their explanation are pages of the template
+([decision record 0006](decisions/0006-rules-of-the-template.md)); where this
+project deviates is in the [conventions](project/CONVENTION.md#deviations-from-the-template):
 
-- the **[specification](spec/index.md)** states the rules, each with an ID,
-  and [what enforces it](spec/enforcement.md);
-- the **[guide](guide/index.md)** explains them, with reasons, examples and
+- the **[specification](https://dirkjink.github.io/cmake-canonical/spec/)** states the rules, each with an ID,
+  and [what enforces it](https://dirkjink.github.io/cmake-canonical/spec/enforcement/);
+- the **[guide](https://dirkjink.github.io/cmake-canonical/guide/)** explains them, with reasons, examples and
   procedures, and leads by task to what to read.
 
 | Other pages | Contents |
@@ -29,6 +30,7 @@ The documentation has two kinds of page
 | [Decision 0003: summary of the conventions](decisions/0003-convention-summary.md) | `CONVENTION.md` sums up the most important rules on one page, citing their IDs |
 | [Decision 0004: platform code](decisions/0004-platform-code.md) | why code for one platform has an area of its own |
 | [Decision 0005: generated sources](decisions/0005-generated-sources.md) | where schemas and the code generated from them live, and why |
+| [Decision 0006: the rules of the template](decisions/0006-rules-of-the-template.md) | why the specification and the guide are no longer copied into this repository |
 | [Test evidence](tests/test-evidence.md) | every test of the latest run on `main`, with its rationale |
 | [Coverage report](https://dirkjink.github.io/whence-cpp/coverage/) | line and branch coverage of the packages' code |
 | [API reference: libwhence](https://dirkjink.github.io/whence-cpp/api/libwhence/) | generated with Doxygen from the public headers |

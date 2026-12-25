@@ -92,7 +92,7 @@ SOURCE_SUFFIXES = {".c", ".cc", ".cpp", ".cxx"}
 # Foreign code keeps its upstream style; the build does not analyze it.
 SKIPPED_DIRECTORIES = ("third_party/", "external/")
 # The layout checker's fixtures: trees that no build compiles, ignored
-# entirely (docs/guide/nested-workspaces.md, "Checks").
+# entirely (https://dirkjink.github.io/cmake-canonical/guide/nested-workspaces/, "Checks").
 FIXTURES = ".github/layout-fixtures/"
 # Below a package's build directory: what the build generates from an input,
 # at the path of that input in the package (rule CMK-19).

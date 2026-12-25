@@ -30,7 +30,7 @@ indent_size = 2
 indent_style = space
 indent_size = 4
 
-# Fuzz corpus files are inputs, exact to the byte (docs/spec/testing.md, TEST-8).
+# Fuzz corpus files are inputs, exact to the byte (https://dirkjink.github.io/cmake-canonical/spec/testing/, TEST-8).
 [**/fuzz/corpus/**]
 charset = unset
 end_of_line = unset

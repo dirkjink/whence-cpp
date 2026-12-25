@@ -6,7 +6,7 @@
 # Writes the source archive of HEAD with the contents of all submodules:
 #   source-archive.sh <prefix> <output.tar.gz>
 # git archive alone, like GitHub's download archives, leaves each submodule
-# an empty directory (docs/guide/submodules.md, "Source archives"). Here every
+# an empty directory (https://dirkjink.github.io/cmake-canonical/guide/submodules/, "Source archives"). Here every
 # submodule is archived with the same prefix plus its path and appended.
 # Without submodules the bytes equal
 #   git archive --format=tar --prefix=<prefix>/ HEAD | gzip -9n

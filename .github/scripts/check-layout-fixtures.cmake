@@ -10,7 +10,7 @@
 #   nested workspace and real vcpkg ports and features.
 # - every other fixture is a violation, named after the rule it violates:
 #   fixture.txt names the valid tree it starts from ("base:"), the rule ID
-#   the checker must report ("expect:", docs/spec/), files to delete
+#   the checker must report ("expect:", https://dirkjink.github.io/cmake-canonical/spec/), files to delete
 #   ("remove:") and what is wrong; the other files of the fixture replace
 #   or add to the base. It passes only if the checker fails with exactly
 #   that rule and no other.

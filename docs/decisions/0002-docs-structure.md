@@ -2,7 +2,8 @@
 
 **Status:** accepted on 2026-12-18; phases 1 to 6 (section "Phases")
 implemented. D5 amended by [0003](0003-convention-summary.md) (a
-one-page summary named `CONVENTION.md`). Phase 1 is this record and the move of
+one-page summary named `CONVENTION.md`). Since [0006](0006-rules-of-the-template.md) the
+spec and the guide are no longer in this repository, but in the template. Phase 1 is this record and the move of
 the design document of nested workspaces into `docs/decisions/`.
 
 ## Context
