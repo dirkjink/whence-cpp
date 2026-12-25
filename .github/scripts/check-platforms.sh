@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Copyright (c) 2026 dirkjink
-# Distributed under the terms of the MIT License.
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
 # SPDX-License-Identifier: MIT
 # Builds and tests every platform directory of every package, not only the
 # one that "auto" picks (https://dirkjink.github.io/cmake-canonical/spec/platform/, PLAT-2 and PLAT-3). The

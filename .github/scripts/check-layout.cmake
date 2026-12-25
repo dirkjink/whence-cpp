@@ -1,5 +1,5 @@
-# Copyright (c) 2026 dirkjink
-# Distributed under the terms of the MIT License.
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
 # SPDX-License-Identifier: MIT
 
 # Checks the layout rules of the specification (https://dirkjink.github.io/cmake-canonical/spec/layout/,
@@ -50,7 +50,7 @@
 # DEP-13  a gitlink (submodule) only as third_party/<name> or
 #         external/<name> of a workspace
 # TEST-8  the preset "fuzz" of every workspace whose build holds a package
-#         with a fuzz target (*.fuzz.cpp) sets the package's <PKG>_FUZZING
+#         with a fuzz target (*.fuzz.cpp, *.fuzz.c) sets the package's <PKG>_FUZZING
 # CODE-38 every package has a .clang-format that names its own include
 #         prefix ('^<<name>/'), so clang-format sorts its headers into
 #         their group
@@ -856,7 +856,7 @@ foreach(ws IN ITEMS . ${nested})
     set(fuzz_target "")
     foreach(file IN LISTS files)
       string(FIND "${file}" "${path}/" position)
-      if(position EQUAL 0 AND file MATCHES "\\.fuzz\\.cpp$")
+      if(position EQUAL 0 AND file MATCHES "\\.fuzz\\.(c|cpp)$")
         set(fuzz_target "${file}")
         break()
       endif()

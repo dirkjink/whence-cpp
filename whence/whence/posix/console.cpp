@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 dirkjink
+//
+// SPDX-License-Identifier: MIT
+
 #include <whence/private/console.hpp>
 
 namespace whence_app::details {

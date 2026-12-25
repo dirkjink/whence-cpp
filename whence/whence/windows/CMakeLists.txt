@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
+# SPDX-License-Identifier: MIT
+
 # Windows. Contributes to the targets of the package (CMK-11).
 target_sources(whence_objects PRIVATE
   console.cpp

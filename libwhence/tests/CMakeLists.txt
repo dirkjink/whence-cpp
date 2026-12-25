@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
+# SPDX-License-Identifier: MIT
+
 # Functional tests: build in-tree (via add_subdirectory) or standalone against
 # an installed libwhence:
 #   cmake -S libwhence/tests -B build/tests -DCMAKE_PREFIX_PATH=<install-prefix>

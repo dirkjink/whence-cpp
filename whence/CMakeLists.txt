@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
+# SPDX-License-Identifier: MIT
+
 cmake_minimum_required(VERSION 3.28...4.4)
 if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_CURRENT_BINARY_DIR)
   message(FATAL_ERROR "In-source builds are not supported. Remove CMakeCache.txt "
@@ -104,6 +108,8 @@ install(FILES
     ${PROJECT_BINARY_DIR}/whence-config-version.cmake
     cmake/whence-attach.cmake
   DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/whence)
+install(FILES LICENSE
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/whence)
 
 if(BUILD_TESTING AND WHENCE_BUILD_TESTS)
   add_executable(whence.options.test whence/options.test.cpp)

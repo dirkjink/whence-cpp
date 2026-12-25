@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 dirkjink
+//
+// SPDX-License-Identifier: MIT
+
 /// \mainpage libwhence API reference
 ///
 /// libwhence reads the third-party components that vcpkg installed for an

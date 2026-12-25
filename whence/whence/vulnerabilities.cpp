@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 dirkjink
+//
+// SPDX-License-Identifier: MIT
+
 #include <whence/vulnerabilities.hpp>
 
 #include <whence/output.hpp>

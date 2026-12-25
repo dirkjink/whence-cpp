@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
+# SPDX-License-Identifier: MIT
+
 # Workspace (superbuild): composes independent packages. Each package below
 # also builds on its own; nothing here is required by them.
 cmake_minimum_required(VERSION 3.28...4.4)
@@ -8,8 +12,9 @@ endif()
 # The workspace version is the release version: the tag vX.Y.Z and
 # "version-semver" in vcpkg.json must match it (.github/workflows/release.yml,
 # rule REL-2). The packages keep their
-# own versions in their project() calls.
-project(whence-workspace VERSION 0.1.0 LANGUAGES CXX)
+# own versions in their project() calls. Both languages, because the presets
+# set the flags of both; a package enables only the ones it uses.
+project(whence-workspace VERSION 0.1.0 LANGUAGES C CXX)
 
 include(CTest)
 

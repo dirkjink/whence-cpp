@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 dirkjink
-# Distributed under the terms of the MIT License.
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
 # SPDX-License-Identifier: MIT
 """Regression tests for the incremental clang-tidy file selection."""
 

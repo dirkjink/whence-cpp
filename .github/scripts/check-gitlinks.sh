@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Copyright (c) 2026 dirkjink
-# Distributed under the terms of the MIT License.
+# SPDX-FileCopyrightText: 2026 dirkjink
+#
 # SPDX-License-Identifier: MIT
 
 # Checks that every gitlink (a tree entry of mode 160000, which is all git

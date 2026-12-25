@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 dirkjink
+//
+// SPDX-License-Identifier: MIT
+
 // Not a test: whence-tests.attach
 // The inventory without any option, in a program that checks it.
 #include <whence/attached.hpp>
