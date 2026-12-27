@@ -1,6 +1,10 @@
 # whence
 
-[![Build](https://github.com/dirkjink/whence-cpp/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/dirkjink/whence-cpp/actions/workflows/build.yml)
+<!-- The build badge shows the required check "Build" on main, not the
+     workflow: that also fails for a job on which "Build" does not depend,
+     such as macOS on arm64 without a free runner (build.yml, job
+     "macos-arm64"). -->
+[![Build](https://img.shields.io/github/check-runs/dirkjink/whence-cpp/main?nameFilter=Build&label=Build)](https://github.com/dirkjink/whence-cpp/actions/workflows/build.yml?query=branch%3Amain)
 [![CodeQL](https://github.com/dirkjink/whence-cpp/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/dirkjink/whence-cpp/actions/workflows/codeql.yml)
 [![Docs](https://github.com/dirkjink/whence-cpp/actions/workflows/docs.yml/badge.svg?branch=main)](https://dirkjink.github.io/whence-cpp/)
 [![Coverage](https://dirkjink.github.io/whence-cpp/coverage/badge.svg)](https://dirkjink.github.io/whence-cpp/coverage/)
